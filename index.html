@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Office Robotics MuJoCo Simulation Showcase — Real-to-Sim 1:1 asset fidelity and verified manipulation rollout videos.">
+  <title>Office Robotics · MuJoCo 仿真演示展厅</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314181F'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%2310B981' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23F7F6F2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Hero Header & KPI Strip -->
+    <header class="hero" id="top">
+      <div class="container hero__inner">
+        <div class="hero__eyebrow-row">
+          <span class="eyebrow-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>MUJOCO SIMULATION SHOWCASE · 1:1 REAL-TO-SIM</span>
+          </span>
+          <span class="eyebrow-meta" id="hero-meta-note">离线直开 · 零外链依赖</span>
+        </div>
+
+        <h1 class="hero__title" id="hero-title">Office Robotics 仿真成果展厅</h1>
+        <p class="hero__subtitle" id="hero-subtitle">正在加载任务数据与演示视频...</p>
+
+        <section class="kpi-grid" id="kpi-grid" aria-label="核心评测指标"></section>
+      </div>
+    </header>
+
+    <!-- Sticky Control Bar -->
+    <nav class="control-bar-wrap" id="control-bar" aria-label="视图与播放控制栏">
+      <div class="container control-bar">
+        <div class="control-row control-row--nav">
+          <div class="filter-rail" id="suite-filters" role="tablist" aria-label="任务套件筛选"></div>
+
+          <div class="view-switch" id="view-mode-switch" role="tablist" aria-label="展示模式切换">
+            <button
+              type="button"
+              class="view-switch__btn is-active"
+              data-view="full"
+              role="tab"
+              aria-selected="true"
+            >
+              <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="1.5" y="2" width="13" height="4.5" rx="1.2" stroke="currentColor" stroke-width="1.35"/>
+                <rect x="1.5" y="8.5" width="5.75" height="5.5" rx="1.2" stroke="currentColor" stroke-width="1.35"/>
+                <rect x="8.75" y="8.5" width="5.75" height="5.5" rx="1.2" stroke="currentColor" stroke-width="1.35"/>
+              </svg>
+              <span>完整展示<span class="hide-md">（含原图与细节图）</span></span>
+            </button>
+            <button
+              type="button"
+              class="view-switch__btn"
+              data-view="wall"
+              role="tab"
+              aria-selected="false"
+            >
+              <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="1.5" y="2" width="5.5" height="5" rx="1.1" stroke="currentColor" stroke-width="1.35"/>
+                <rect x="9" y="2" width="5.5" height="5" rx="1.1" stroke="currentColor" stroke-width="1.35"/>
+                <rect x="1.5" y="9" width="5.5" height="5" rx="1.1" stroke="currentColor" stroke-width="1.35"/>
+                <rect x="9" y="9" width="5.5" height="5" rx="1.1" stroke="currentColor" stroke-width="1.35"/>
+              </svg>
+              <span id="view-wall-label">纯视频墙<span class="hide-md">（一屏速览全部视频）</span></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="control-row control-row--playback">
+          <div class="playback-group">
+            <div class="btn-pair">
+              <button type="button" class="ctrl-btn ctrl-btn--primary" id="btn-play-all">
+                <svg class="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M4.2 2.8a.75.75 0 0 1 1.14-.64l8 5.2a.75.75 0 0 1 0 1.28l-8 5.2A.75.75 0 0 1 4.2 13.2V2.8Z"/>
+                </svg>
+                <span>全部播放</span>
+              </button>
+              <button type="button" class="ctrl-btn" id="btn-pause-all">
+                <svg class="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <rect x="3.2" y="2.5" width="3.4" height="11" rx="1"/>
+                  <rect x="9.4" y="2.5" width="3.4" height="11" rx="1"/>
+                </svg>
+                <span>全部暂停</span>
+              </button>
+            </div>
+
+            <div class="speed-control" role="group" aria-label="统一倍速">
+              <span class="control-label">倍速</span>
+              <div class="segmented" id="global-speed-group">
+                <button type="button" class="seg-btn" data-speed="0.5">0.5×</button>
+                <button type="button" class="seg-btn is-active" data-speed="1">1×</button>
+                <button type="button" class="seg-btn" data-speed="1.5">1.5×</button>
+                <button type="button" class="seg-btn" data-speed="2">2×</button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="ctrl-btn ctrl-btn--toggle is-active"
+              id="btn-loop-toggle"
+              aria-pressed="true"
+            >
+              <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M11.5 3.5H5.2A3.2 3.2 0 0 0 2 6.7v.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M9.7 1.8 11.8 3.5 9.7 5.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4.5 12.5h6.3A3.2 3.2 0 0 0 14 9.3v-.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M6.3 14.2 4.2 12.5l2.1-1.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>循环播放</span>
+            </button>
+          </div>
+
+          <div class="playback-meta-group">
+            <div class="wall-cols-control" id="wall-cols-control" role="group" aria-label="视频墙列数" hidden>
+              <span class="control-label">布局</span>
+              <div class="segmented" id="wall-cols-group">
+                <button type="button" class="seg-btn" data-cols="2">2列</button>
+                <button type="button" class="seg-btn is-active" data-cols="3">3列</button>
+                <button type="button" class="seg-btn" data-cols="4">4列</button>
+              </div>
+            </div>
+            <div class="playback-status" id="playback-status" aria-live="off">就绪</div>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Showcase Content -->
+    <main class="main-content container" id="showcase-root"></main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <div class="site-footer__left">
+          <span class="site-footer__brand" id="footer-brand">Office Robotics Simulation Showcase</span>
+          <span class="site-footer__sep" aria-hidden="true">·</span>
+          <span class="site-footer__note">快捷键：弹窗内 <kbd>←</kbd> <kbd>→</kbd> 切换，<kbd>Esc</kbd> 关闭</span>
+        </div>
+        <a href="#top" class="back-top-link">
+          <span>返回顶部</span>
+          <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 12.5V3.5M4.2 7.2 8 3.4l3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Theater Video Modal -->
+  <div
+    class="modal modal--theater"
+    id="theater-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-labelledby="theater-title"
+  >
+    <div class="modal__backdrop" data-close-modal="theater"></div>
+    <div class="modal__panel modal__panel--theater">
+      <div class="modal__header">
+        <div class="modal__title-wrap">
+          <span class="modal__chip modal__chip--suite" id="theater-suite-badge"></span>
+          <span class="modal__chip modal__chip--code" id="theater-code-badge"></span>
+          <h2 class="modal__title" id="theater-title"></h2>
+        </div>
+        <div class="modal__header-right">
+          <span class="modal__counter" id="theater-counter"></span>
+          <button type="button" class="modal__close" id="theater-close" aria-label="关闭影院播放窗口">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span class="hide-sm">Esc</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="theater__stage">
+        <button type="button" class="stage-nav stage-nav--prev" id="theater-prev" aria-label="上一个视频">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M12.5 4.5 7 10l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div class="theater__video-wrap">
+          <video
+            id="theater-video"
+            controls
+            playsinline
+            webkit-playsinline
+            x5-playsinline="true"
+            x5-video-player-type="h5"
+            muted
+            loop
+            preload="metadata"
+          ></video>
+        </div>
+
+        <button type="button" class="stage-nav stage-nav--next" id="theater-next" aria-label="下一个视频">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M7.5 4.5 13 10l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="theater__footer">
+        <div class="theater__info">
+          <p class="theater__summary" id="theater-summary"></p>
+          <div class="theater__meta-row">
+            <div class="badge-row" id="theater-badges"></div>
+            <span class="theater__tech-meta" id="theater-tech-meta"></span>
+          </div>
+        </div>
+
+        <div class="theater__controls">
+          <div class="speed-control speed-control--dark" role="group" aria-label="影院播放倍速">
+            <span class="control-label">倍速</span>
+            <div class="segmented segmented--dark" id="theater-speed-group">
+              <button type="button" class="seg-btn" data-speed="0.5">0.5×</button>
+              <button type="button" class="seg-btn is-active" data-speed="1">1×</button>
+              <button type="button" class="seg-btn" data-speed="1.5">1.5×</button>
+              <button type="button" class="seg-btn" data-speed="2">2×</button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="ctrl-btn ctrl-btn--dark ctrl-btn--toggle is-active"
+            id="theater-loop-toggle"
+            aria-pressed="true"
+          >
+            <span>循环</span>
+          </button>
+
+          <div class="theater__nav-inline">
+            <button type="button" class="ctrl-btn ctrl-btn--dark" id="theater-prev-btn">← 上一个</button>
+            <button type="button" class="ctrl-btn ctrl-btn--dark" id="theater-next-btn">下一个 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div
+    class="modal modal--lightbox"
+    id="lightbox-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-labelledby="lightbox-title"
+  >
+    <div class="modal__backdrop" data-close-modal="lightbox"></div>
+    <div class="modal__panel modal__panel--lightbox">
+      <div class="modal__header">
+        <div class="modal__title-wrap">
+          <span class="modal__chip modal__chip--suite" id="lightbox-tag"></span>
+          <h2 class="modal__title" id="lightbox-title"></h2>
+        </div>
+        <div class="modal__header-right">
+          <span class="modal__counter" id="lightbox-counter"></span>
+          <button type="button" class="modal__close" id="lightbox-close" aria-label="关闭图片预览">
+            <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span class="hide-sm">Esc</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="lightbox__stage">
+        <button type="button" class="stage-nav stage-nav--prev" id="lightbox-prev" aria-label="上一张图片">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M12.5 4.5 7 10l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <figure class="lightbox__figure">
+          <img id="lightbox-img" src="" alt="" decoding="async">
+        </figure>
+
+        <button type="button" class="stage-nav stage-nav--next" id="lightbox-next" aria-label="下一张图片">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M7.5 4.5 13 10l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="lightbox__footer">
+        <p class="lightbox__caption" id="lightbox-caption"></p>
+        <div class="lightbox__thumbs" id="lightbox-thumbs" aria-label="图集缩略导航"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
