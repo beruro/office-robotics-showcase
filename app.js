@@ -2,21 +2,48 @@
   "use strict";
 
   const SVG_NS = "http://www.w3.org/2000/svg";
+  const MAX_INLINE_VIDEOS = 4;
+
+  const DEFAULT_DOMAINS = [
+    { id: "all", label: "全部任务", shortLabel: "全部", icon: "grid" },
+    { id: "featured", label: "精选实拍对照", shortLabel: "精选对照", icon: "spark", isFeaturedFilter: true },
+    { id: "workstation", label: "办公与文具", shortLabel: "办公文具", icon: "desk" },
+    { id: "pantry", label: "茶水与厨房", shortLabel: "茶水厨房", icon: "cup" },
+    { id: "it", label: "机房与硬件", shortLabel: "机房硬件", icon: "cpu" },
+    { id: "copyroom", label: "打印与会议", shortLabel: "打印会议", icon: "printer" },
+    { id: "dexterous", label: "通用双臂工具", shortLabel: "通用双臂", icon: "arm" }
+  ];
+
+  const STATUS_META = {
+    latest: { label: "最新精选", cls: "latest" },
+    open: { label: "待合 PR", cls: "open" },
+    merged: { label: "已合主干", cls: "merged" }
+  };
 
   /* ------------------------------------------------------------------------
      State
      ------------------------------------------------------------------------ */
   const state = {
     data: null,
-    activeSuiteId: "all",
-    viewMode: "full", // "full" | "wall"
-    wallCols: 3,      // 2 | 3 | 4
-    playbackRate: 1,  // 0.5 | 1 | 1.5 | 2
-    loop: true,
+    activeDomain: "all",
+    activeStatus: "all",      // "all" | "latest" | "open" | "merged"
+    searchQuery: "",
+    viewMode: "grid",         // "grid" | "modules" | "featured"
+    lastBrowseViewMode: "grid",
+    gridCols: 3,              // 3 | 4
+    spotlightDismissed: false,
+    collapsedModules: Object.create(null),
+    playbackRate: 1,          // 0.5 | 1 | 1.5 | 2
+    cinemaPlayMode: "loop",   // "loop" | "auto"
+    userSetPlayMode: false,
+    isComposing: false,
+    inlineEntries: [],
+    inlineObserver: null,
     theater: {
       isOpen: false,
       items: [],
       index: 0,
+      contextLabel: "",
       openerEl: null
     },
     lightbox: {
@@ -34,24 +61,32 @@
     heroTitle: document.getElementById("hero-title"),
     heroSubtitle: document.getElementById("hero-subtitle"),
     heroMetaNote: document.getElementById("hero-meta-note"),
+    btnHeroCinema: document.getElementById("btn-hero-cinema"),
+    btnHeroFeatured: document.getElementById("btn-hero-featured"),
+    btnHeroFeaturedLabel: document.getElementById("btn-hero-featured-label"),
     kpiGrid: document.getElementById("kpi-grid"),
+
     controlBar: document.getElementById("control-bar"),
-    suiteFilters: document.getElementById("suite-filters"),
+    domainFilters: document.getElementById("domain-filters"),
     viewModeSwitch: document.getElementById("view-mode-switch"),
-    viewWallLabel: document.getElementById("view-wall-label"),
-    btnPlayAll: document.getElementById("btn-play-all"),
-    btnPauseAll: document.getElementById("btn-pause-all"),
-    globalSpeedGroup: document.getElementById("global-speed-group"),
-    btnLoopToggle: document.getElementById("btn-loop-toggle"),
-    wallColsControl: document.getElementById("wall-cols-control"),
-    wallColsGroup: document.getElementById("wall-cols-group"),
-    playbackStatus: document.getElementById("playback-status"),
+    searchInput: document.getElementById("search-input"),
+    searchKbd: document.getElementById("search-kbd"),
+    searchClear: document.getElementById("search-clear"),
+    statusFilters: document.getElementById("status-filters"),
+    resultCountPill: document.getElementById("result-count-pill"),
+    gridColsControl: document.getElementById("grid-cols-control"),
+    gridColsGroup: document.getElementById("grid-cols-group"),
+    btnCinemaFiltered: document.getElementById("btn-cinema-filtered"),
+
     showcaseRoot: document.getElementById("showcase-root"),
     footerBrand: document.getElementById("footer-brand"),
+    fabBackTop: document.getElementById("fab-back-top"),
 
     // Theater Modal
     theaterModal: document.getElementById("theater-modal"),
-    theaterSuiteBadge: document.getElementById("theater-suite-badge"),
+    theaterPanel: document.getElementById("theater-panel"),
+    theaterDomainBadge: document.getElementById("theater-domain-badge"),
+    theaterStatusBadge: document.getElementById("theater-status-badge"),
     theaterCodeBadge: document.getElementById("theater-code-badge"),
     theaterTitle: document.getElementById("theater-title"),
     theaterCounter: document.getElementById("theater-counter"),
@@ -61,14 +96,19 @@
     theaterNext: document.getElementById("theater-next"),
     theaterPrevBtn: document.getElementById("theater-prev-btn"),
     theaterNextBtn: document.getElementById("theater-next-btn"),
+    theaterModuleLine: document.getElementById("theater-module-line"),
     theaterSummary: document.getElementById("theater-summary"),
     theaterBadges: document.getElementById("theater-badges"),
     theaterTechMeta: document.getElementById("theater-tech-meta"),
     theaterSpeedGroup: document.getElementById("theater-speed-group"),
-    theaterLoopToggle: document.getElementById("theater-loop-toggle"),
+    theaterPlaymodeGroup: document.getElementById("theater-playmode-group"),
+    theaterQueueCount: document.getElementById("theater-queue-count"),
+    theaterQueueContext: document.getElementById("theater-queue-context"),
+    theaterQueueList: document.getElementById("theater-queue-list"),
 
     // Lightbox Modal
     lightboxModal: document.getElementById("lightbox-modal"),
+    lightboxPanel: document.getElementById("lightbox-panel"),
     lightboxTag: document.getElementById("lightbox-tag"),
     lightboxTitle: document.getElementById("lightbox-title"),
     lightboxCounter: document.getElementById("lightbox-counter"),
@@ -81,7 +121,7 @@
   };
 
   /* ------------------------------------------------------------------------
-     Safe DOM & Formatting Helpers
+     Safe DOM & SVG Icon Helpers (Zero External Dependencies)
      ------------------------------------------------------------------------ */
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -91,26 +131,34 @@
   }
 
   function clearNode(node) {
-    while (node.firstChild) {
+    while (node && node.firstChild) {
       node.removeChild(node.firstChild);
     }
   }
 
-  function createSvg(viewBox, paths, className) {
+  function createSvg(viewBox, shapes, className) {
     const svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("viewBox", viewBox);
     svg.setAttribute("fill", "none");
     svg.setAttribute("aria-hidden", "true");
     if (className) svg.setAttribute("class", className);
 
-    paths.forEach(function (spec) {
-      const p = document.createElementNS(SVG_NS, spec.tag || "path");
+    shapes.forEach(function (spec) {
+      const child = document.createElementNS(SVG_NS, spec.tag || "path");
       Object.keys(spec).forEach(function (key) {
-        if (key !== "tag") p.setAttribute(key, spec[key]);
+        if (key !== "tag") child.setAttribute(key, spec[key]);
       });
-      svg.appendChild(p);
+      svg.appendChild(child);
     });
     return svg;
+  }
+
+  function iconPlay() {
+    return createSvg(
+      "0 0 16 16",
+      [{ d: "M4.5 2.9a.7.7 0 0 1 1.07-.6l7.6 4.95a.7.7 0 0 1 0 1.2l-7.6 4.95a.7.7 0 0 1-1.07-.6V2.9Z", fill: "currentColor" }],
+      "icon"
+    );
   }
 
   function iconExpand() {
@@ -122,6 +170,14 @@
         { d: "M6 13.5H2.5V10", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" },
         { d: "M2.5 13.5 6.8 9.2", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" }
       ],
+      "icon"
+    );
+  }
+
+  function iconClose() {
+    return createSvg(
+      "0 0 16 16",
+      [{ d: "M4.2 4.2 11.8 11.8M11.8 4.2 4.2 11.8", stroke: "currentColor", "stroke-width": "1.55", "stroke-linecap": "round" }],
       "icon"
     );
   }
@@ -160,25 +216,104 @@
     );
   }
 
-  function iconPlaySmall() {
+  function iconChevronDown() {
     return createSvg(
       "0 0 16 16",
-      [{ d: "M4.5 3.1a.65.65 0 0 1 1-.55l7.4 4.9a.65.65 0 0 1 0 1.1l-7.4 4.9a.65.65 0 0 1-1-.55V3.1Z", fill: "currentColor" }],
+      [{ d: "M4.2 6.2 8 10l3.8-3.8", stroke: "currentColor", "stroke-width": "1.55", "stroke-linecap": "round", "stroke-linejoin": "round" }],
       "icon"
     );
   }
 
-  function iconPauseSmall() {
+  function iconSearch() {
     return createSvg(
       "0 0 16 16",
       [
-        { tag: "rect", x: "3.6", y: "3", width: "3", height: "10", rx: "0.9", fill: "currentColor" },
-        { tag: "rect", x: "9.4", y: "3", width: "3", height: "10", rx: "0.9", fill: "currentColor" }
+        { tag: "circle", cx: "7.2", cy: "7.2", r: "4.8", stroke: "currentColor", "stroke-width": "1.45" },
+        { d: "M10.8 10.8 14 14", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" }
       ],
       "icon"
     );
   }
 
+  function iconSpark() {
+    return createSvg(
+      "0 0 16 16",
+      [{ d: "M8 1.6 9.6 5.9 13.9 7.5 9.6 9.1 8 13.4 6.4 9.1 2.1 7.5 6.4 5.9 8 1.6Z", stroke: "currentColor", "stroke-width": "1.35", "stroke-linejoin": "round" }],
+      "icon"
+    );
+  }
+
+  function iconForDomain(name) {
+    switch (name) {
+      case "spark":
+        return iconSpark();
+      case "desk":
+        return createSvg(
+          "0 0 16 16",
+          [
+            { tag: "rect", x: "2.2", y: "2.6", width: "11.6", height: "7.6", rx: "1.3", stroke: "currentColor", "stroke-width": "1.35" },
+            { d: "M5.5 13.4h5M8 10.2v3.2", stroke: "currentColor", "stroke-width": "1.35", "stroke-linecap": "round" }
+          ],
+          "icon"
+        );
+      case "cup":
+        return createSvg(
+          "0 0 16 16",
+          [
+            { d: "M3 5.2h7.6v4.6a3.4 3.4 0 0 1-3.4 3.4h-.8A3.4 3.4 0 0 1 3 9.8V5.2Z", stroke: "currentColor", "stroke-width": "1.35", "stroke-linejoin": "round" },
+            { d: "M10.6 6.2h1.5a1.7 1.7 0 0 1 0 3.4h-1.5", stroke: "currentColor", "stroke-width": "1.35" },
+            { d: "M5.4 2.4v1.4M8.2 2.4v1.4", stroke: "currentColor", "stroke-width": "1.3", "stroke-linecap": "round" }
+          ],
+          "icon"
+        );
+      case "cpu":
+        return createSvg(
+          "0 0 16 16",
+          [
+            { tag: "rect", x: "4.2", y: "4.2", width: "7.6", height: "7.6", rx: "1.3", stroke: "currentColor", "stroke-width": "1.35" },
+            { d: "M6.5 2v2.2M9.5 2v2.2M6.5 11.8V14M9.5 11.8V14M2 6.5h2.2M2 9.5h2.2M11.8 6.5H14M11.8 9.5H14", stroke: "currentColor", "stroke-width": "1.3", "stroke-linecap": "round" }
+          ],
+          "icon"
+        );
+      case "printer":
+        return createSvg(
+          "0 0 16 16",
+          [
+            { d: "M4.5 5.4V2.6h7v2.8", stroke: "currentColor", "stroke-width": "1.35", "stroke-linejoin": "round" },
+            { d: "M4.5 11H3a1.4 1.4 0 0 1-1.4-1.4V6.8A1.4 1.4 0 0 1 3 5.4h10a1.4 1.4 0 0 1 1.4 1.4v2.8A1.4 1.4 0 0 1 13 11h-1.5", stroke: "currentColor", "stroke-width": "1.35" },
+            { tag: "rect", x: "4.5", y: "9.2", width: "7", height: "4.2", rx: "0.8", stroke: "currentColor", "stroke-width": "1.35" }
+          ],
+          "icon"
+        );
+      case "arm":
+        return createSvg(
+          "0 0 16 16",
+          [
+            { d: "M2.8 13.2h6.4", stroke: "currentColor", "stroke-width": "1.4", "stroke-linecap": "round" },
+            { d: "M5.2 13.2 7 8.4l4.2-3.4", stroke: "currentColor", "stroke-width": "1.4", "stroke-linecap": "round", "stroke-linejoin": "round" },
+            { tag: "circle", cx: "7", cy: "8.4", r: "1.3", fill: "currentColor" },
+            { d: "M11.2 5 13.4 3.6M11.2 5l2.2 1.8", stroke: "currentColor", "stroke-width": "1.35", "stroke-linecap": "round" }
+          ],
+          "icon"
+        );
+      case "grid":
+      default:
+        return createSvg(
+          "0 0 16 16",
+          [
+            { tag: "rect", x: "2.1", y: "2.1", width: "4.9", height: "4.9", rx: "1.1", stroke: "currentColor", "stroke-width": "1.35" },
+            { tag: "rect", x: "9", y: "2.1", width: "4.9", height: "4.9", rx: "1.1", stroke: "currentColor", "stroke-width": "1.35" },
+            { tag: "rect", x: "2.1", y: "9", width: "4.9", height: "4.9", rx: "1.1", stroke: "currentColor", "stroke-width": "1.35" },
+            { tag: "rect", x: "9", y: "9", width: "4.9", height: "4.9", rx: "1.1", stroke: "currentColor", "stroke-width": "1.35" }
+          ],
+          "icon"
+        );
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Formatting & Classification Helpers
+     ------------------------------------------------------------------------ */
   function formatDuration(sec) {
     if (typeof sec !== "number" || !Number.isFinite(sec) || sec <= 0) return "";
     if (sec >= 60) {
@@ -186,7 +321,7 @@
       const s = Math.round(sec % 60);
       return m + ":" + (s < 10 ? "0" : "") + s;
     }
-    return (sec < 10 ? sec.toFixed(1) : Math.round(sec)) + "s";
+    return sec.toFixed(1).replace(/\.0$/, "") + "s";
   }
 
   function formatSize(mb) {
@@ -196,48 +331,1126 @@
 
   function isVerifiedText(text) {
     if (!text) return false;
-    return /(1\/1|7\/7|100%|reward|pass|verified|0\s*collisions|spill\s*0\.0|全拒|成功|通过|达标|零穿透|0\s*穿透|零误触|无穿透|无碰撞|完好|✓|✅)/i.test(
+    return /(1\/1|7\/7|100%|reward|pass|verified|0\s*collisions|spill\s*0\.0|全拒|成功|通过|达标|零穿透|0\s*穿透|零误触|无穿透|无碰撞|完好|最新精选|✓|✅)/i.test(
       String(text)
     );
   }
 
-  function getSuites() {
-    if (!state.data || !Array.isArray(state.data.suites)) return [];
-    return state.data.suites;
+  function normalizeStatus(status) {
+    if (status === "latest" || status === "open" || status === "merged") return status;
+    return "merged";
   }
 
-  function getVisibleSuites() {
-    const suites = getSuites();
-    if (state.activeSuiteId === "all") return suites;
-    return suites.filter(function (s) {
-      return s.id === state.activeSuiteId;
+  function getStatusLabel(status, prLabel, prNumber) {
+    if (prLabel) return String(prLabel);
+    if (prNumber !== null && prNumber !== undefined && prNumber !== "") {
+      return "PR #" + prNumber;
+    }
+    const meta = STATUS_META[normalizeStatus(status)];
+    return meta ? meta.label : "已合主干";
+  }
+
+  /* ------------------------------------------------------------------------
+     Data Normalization (v2 Native + Graceful v1 Suites Fallback)
+     ------------------------------------------------------------------------ */
+  function normalizeShowcaseData(raw) {
+    const domains =
+      Array.isArray(raw.domains) && raw.domains.length > 0
+        ? raw.domains.slice()
+        : DEFAULT_DOMAINS.slice();
+
+    const domainById = Object.create(null);
+    domains.forEach(function (d) {
+      if (d && d.id) domainById[d.id] = d;
     });
+
+    let featuredSuites = Array.isArray(raw.featuredSuites) ? raw.featuredSuites.slice() : [];
+    let modules = Array.isArray(raw.modules) ? raw.modules.slice() : [];
+    let videos = Array.isArray(raw.videos) ? raw.videos.slice() : [];
+
+    // Graceful v1 fallback when data.js only has `suites` and not yet v2 `videos`
+    if (videos.length === 0 && Array.isArray(raw.suites) && raw.suites.length > 0) {
+      featuredSuites = [];
+      modules = [];
+      videos = [];
+
+      raw.suites.forEach(function (suite, sIdx) {
+        const modId = suite.slug || suite.id || "suite-" + (sIdx + 1);
+        const inferredDomain = suite.id === "oil" ? "pantry" : "workstation";
+        const suiteVids = Array.isArray(suite.videos) ? suite.videos : [];
+        const videoIds = [];
+
+        suiteVids.forEach(function (v, vIdx) {
+          const vidId = v.id || modId + "_" + (vIdx + 1);
+          videoIds.push(vidId);
+          videos.push({
+            id: vidId,
+            code: v.code || String(videos.length + 1).padStart(2, "0"),
+            moduleId: modId,
+            moduleName: suite.name || modId,
+            caseName: v.caseName || "",
+            title: v.title || v.caseName || "仿真演示",
+            summary: v.summary || "",
+            domain: v.domain || inferredDomain,
+            status: v.status || "latest",
+            prNumber: v.prNumber !== undefined ? v.prNumber : null,
+            prLabel: v.prLabel || "最新精选",
+            featured: true,
+            src: v.src || "",
+            poster: v.poster || "",
+            durationSec: v.durationSec || 0,
+            sizeMB: v.sizeMB || 0,
+            resolution: v.resolution || "",
+            badges: Array.isArray(v.badges) ? v.badges : [],
+            tags: Array.isArray(v.tags) ? v.tags : []
+          });
+        });
+
+        featuredSuites.push({
+          id: suite.id || modId,
+          index: suite.index || String(sIdx + 1).padStart(2, "0"),
+          name: suite.name || modId,
+          slug: suite.slug || modId,
+          tagline: suite.tagline || "",
+          description: suite.description || "",
+          refImage: suite.refImage || "",
+          refCaption: suite.refCaption || "",
+          heroImage: suite.heroImage || "",
+          heroCaption: suite.heroCaption || "",
+          highlights: Array.isArray(suite.highlights) ? suite.highlights : [],
+          metrics: Array.isArray(suite.metrics) ? suite.metrics : [],
+          gallery: Array.isArray(suite.gallery) ? suite.gallery : [],
+          videoIds: videoIds
+        });
+
+        modules.push({
+          id: modId,
+          name: suite.name || modId,
+          tagline: suite.tagline || "",
+          domain: inferredDomain,
+          status: "latest",
+          prNumber: null,
+          prLabel: "最新精选",
+          featured: true
+        });
+      });
+    }
+
+    const moduleById = Object.create(null);
+    modules.forEach(function (m) {
+      if (m && m.id) moduleById[m.id] = m;
+    });
+
+    const featuredSuiteBySlug = Object.create(null);
+    const featuredSuiteById = Object.create(null);
+    featuredSuites.forEach(function (fs) {
+      if (!fs) return;
+      if (fs.slug) featuredSuiteBySlug[fs.slug] = fs;
+      if (fs.id) featuredSuiteById[fs.id] = fs;
+    });
+
+    const videoById = Object.create(null);
+    const normalizedVideos = videos.map(function (v, idx) {
+      const mod = (v.moduleId && moduleById[v.moduleId]) || null;
+      const domainId = v.domain || (mod && mod.domain) || "workstation";
+      const domainObj = domainById[domainId] || null;
+      const status = normalizeStatus(v.status || (mod && mod.status));
+      const prNumber = v.prNumber !== undefined ? v.prNumber : (mod ? mod.prNumber : null);
+      const prLabel = getStatusLabel(status, v.prLabel || (mod && mod.prLabel), prNumber);
+      const featured = Boolean(v.featured || (mod && mod.featured));
+      const badges = Array.isArray(v.badges) ? v.badges.filter(Boolean) : [];
+      const tags = Array.isArray(v.tags) ? v.tags.filter(Boolean) : [];
+
+      const searchParts = [
+        v.code || "",
+        v.title || "",
+        v.summary || "",
+        v.moduleName || (mod && mod.name) || "",
+        v.moduleId || "",
+        v.caseName || "",
+        prLabel,
+        STATUS_META[status] ? STATUS_META[status].label : "",
+        domainObj ? (domainObj.label || "") + " " + (domainObj.shortLabel || "") : "",
+        badges.join(" "),
+        tags.join(" ")
+      ];
+      if (prNumber !== null && prNumber !== undefined && prNumber !== "") {
+        searchParts.push("#" + prNumber, "pr" + prNumber, "pr #" + prNumber, String(prNumber));
+      }
+
+      const item = {
+        id: v.id || "vid_" + (idx + 1),
+        code: v.code || String(idx + 1).padStart(2, "0"),
+        moduleId: v.moduleId || (mod && mod.id) || "misc",
+        moduleName: v.moduleName || (mod && mod.name) || v.moduleId || "仿真任务",
+        caseName: v.caseName || "",
+        title: v.title || v.caseName || "仿真演示",
+        summary: v.summary || "",
+        domain: domainId,
+        status: status,
+        prNumber: prNumber,
+        prLabel: prLabel,
+        featured: featured,
+        src: v.src || "",
+        poster: v.poster || "",
+        durationSec: typeof v.durationSec === "number" ? v.durationSec : 0,
+        sizeMB: typeof v.sizeMB === "number" ? v.sizeMB : 0,
+        resolution: v.resolution || "",
+        badges: badges,
+        tags: tags,
+        _searchText: searchParts.join(" ").toLowerCase()
+      };
+
+      videoById[item.id] = item;
+      return item;
+    });
+
+    return {
+      title: raw.title || "Office Robotics · MuJoCo 仿真成果展厅",
+      subtitle: raw.subtitle || "",
+      stats: Array.isArray(raw.stats) ? raw.stats : [],
+      domains: domains,
+      domainById: domainById,
+      featuredSuites: featuredSuites,
+      featuredSuiteBySlug: featuredSuiteBySlug,
+      featuredSuiteById: featuredSuiteById,
+      modules: modules,
+      moduleById: moduleById,
+      videos: normalizedVideos,
+      videoById: videoById
+    };
   }
 
-  function getTotalVideoCount(suites) {
-    return suites.reduce(function (acc, suite) {
-      return acc + (Array.isArray(suite.videos) ? suite.videos.length : 0);
-    }, 0);
+  /* ------------------------------------------------------------------------
+     Filtering, Grouping & Playlist Computation
+     ------------------------------------------------------------------------ */
+  function getDomainCount(domainObj) {
+    if (!state.data || !domainObj) return 0;
+    const all = state.data.videos;
+    if (domainObj.id === "all") return all.length;
+    if (domainObj.isFeaturedFilter || domainObj.id === "featured") {
+      let c = 0;
+      for (let i = 0; i < all.length; i += 1) {
+        if (all[i].featured) c += 1;
+      }
+      return c;
+    }
+    let count = 0;
+    for (let i = 0; i < all.length; i += 1) {
+      if (all[i].domain === domainObj.id) count += 1;
+    }
+    return count;
   }
 
-  function getVisiblePlaylist() {
-    const list = [];
-    getVisibleSuites().forEach(function (suite) {
-      const videos = Array.isArray(suite.videos) ? suite.videos : [];
-      videos.forEach(function (video) {
-        list.push({ suite: suite, video: video });
+  function getFeaturedVideos() {
+    if (!state.data) return [];
+    const ordered = [];
+    const seen = Object.create(null);
+
+    state.data.featuredSuites.forEach(function (suite) {
+      const ids = Array.isArray(suite.videoIds) ? suite.videoIds : [];
+      ids.forEach(function (id) {
+        const v = state.data.videoById[id];
+        if (v && !seen[v.id]) {
+          seen[v.id] = true;
+          ordered.push(v);
+        }
       });
     });
+
+    state.data.videos.forEach(function (v) {
+      if (v.featured && !seen[v.id]) {
+        seen[v.id] = true;
+        ordered.push(v);
+      }
+    });
+
+    return ordered;
+  }
+
+  function getSuiteVideos(suite) {
+    if (!state.data || !suite) return [];
+    const list = [];
+    const ids = Array.isArray(suite.videoIds) ? suite.videoIds : [];
+    ids.forEach(function (id) {
+      const v = state.data.videoById[id];
+      if (v) list.push(v);
+    });
+    if (list.length === 0 && suite.slug) {
+      state.data.videos.forEach(function (v) {
+        if (v.moduleId === suite.slug) list.push(v);
+      });
+    }
     return list;
   }
 
+  function getFilteredVideos() {
+    if (!state.data) return [];
+    const domainObj = state.data.domainById[state.activeDomain] || null;
+    const isFeaturedDomain =
+      state.activeDomain === "featured" || Boolean(domainObj && domainObj.isFeaturedFilter);
+    const tokens = state.searchQuery
+      .trim()
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
+
+    return state.data.videos.filter(function (v) {
+      if (state.activeDomain !== "all") {
+        if (isFeaturedDomain) {
+          if (!v.featured) return false;
+        } else if (v.domain !== state.activeDomain) {
+          return false;
+        }
+      }
+
+      if (state.activeStatus !== "all" && v.status !== state.activeStatus) {
+        return false;
+      }
+
+      if (tokens.length > 0) {
+        for (let i = 0; i < tokens.length; i += 1) {
+          if (v._searchText.indexOf(tokens[i]) === -1) return false;
+        }
+      }
+      return true;
+    });
+  }
+
+  function groupVideosByModule(videos) {
+    const groupsMap = Object.create(null);
+    const orderedIds = [];
+
+    if (state.data && Array.isArray(state.data.modules)) {
+      state.data.modules.forEach(function (m) {
+        if (m && m.id && !groupsMap[m.id]) {
+          groupsMap[m.id] = { module: m, videos: [] };
+          orderedIds.push(m.id);
+        }
+      });
+    }
+
+    videos.forEach(function (v) {
+      const mid = v.moduleId || "misc";
+      if (!groupsMap[mid]) {
+        groupsMap[mid] = {
+          module: {
+            id: mid,
+            name: v.moduleName || mid,
+            tagline: "",
+            domain: v.domain,
+            status: v.status,
+            prNumber: v.prNumber,
+            prLabel: v.prLabel,
+            featured: v.featured
+          },
+          videos: []
+        };
+        orderedIds.push(mid);
+      }
+      groupsMap[mid].videos.push(v);
+    });
+
+    const result = [];
+    orderedIds.forEach(function (id) {
+      if (groupsMap[id].videos.length > 0) {
+        result.push(groupsMap[id]);
+      }
+    });
+    return result;
+  }
+
+  function buildFilterContextLabel() {
+    if (!state.data) return "全部任务";
+    if (state.viewMode === "featured") {
+      return "精选实拍对照（" + state.data.featuredSuites.length + " 组核心任务）";
+    }
+    const parts = [];
+    if (state.activeDomain !== "all") {
+      const d = state.data.domainById[state.activeDomain];
+      parts.push(d ? d.label || d.shortLabel : state.activeDomain);
+    }
+    if (state.activeStatus !== "all" && STATUS_META[state.activeStatus]) {
+      parts.push(STATUS_META[state.activeStatus].label);
+    }
+    if (state.searchQuery.trim()) {
+      parts.push("“" + state.searchQuery.trim() + "”");
+    }
+    return parts.length > 0 ? parts.join(" · ") : "全部 " + state.data.videos.length + " 段任务";
+  }
+
+  /* ------------------------------------------------------------------------
+     Inline Video Management (Max 4 Concurrent + IntersectionObserver Pause)
+     ------------------------------------------------------------------------ */
+  function ensureInlineObserver() {
+    if (state.inlineObserver || typeof window.IntersectionObserver !== "function") {
+      return state.inlineObserver;
+    }
+    state.inlineObserver = new window.IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) {
+            const vid = entry.target;
+            if (vid && typeof vid.pause === "function" && !vid.paused) {
+              vid.pause();
+            }
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+    return state.inlineObserver;
+  }
+
+  function pauseAllInlineVideos() {
+    state.inlineEntries.forEach(function (item) {
+      if (item && item.videoEl && !item.videoEl.paused) {
+        item.videoEl.pause();
+      }
+    });
+  }
+
+  function cleanupAllInlineVideos() {
+    const copy = state.inlineEntries.slice();
+    copy.forEach(function (item) {
+      if (item && typeof item.restore === "function") {
+        item.restore();
+      }
+    });
+    state.inlineEntries = [];
+  }
+
+  function applyVideoPlaybackRate(videoEl) {
+    if (!videoEl) return;
+    videoEl.defaultPlaybackRate = state.playbackRate;
+    try {
+      videoEl.playbackRate = state.playbackRate;
+    } catch (_err) {
+      // Ignore pre-metadata playbackRate exception
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Hero & Sticky Command Bar Rendering
+     ------------------------------------------------------------------------ */
+  function renderHero() {
+    const data = state.data;
+    const totalVideos = data.videos.length;
+    const totalModules = data.modules.length;
+    const featuredCount = data.featuredSuites.length;
+
+    if (data.title) {
+      document.title = data.title;
+      dom.heroTitle.textContent = data.title;
+      dom.footerBrand.textContent = data.title;
+    }
+    if (data.subtitle) {
+      dom.heroSubtitle.textContent = data.subtitle;
+    }
+
+    if (dom.heroMetaNote) {
+      dom.heroMetaNote.textContent =
+        totalModules + " 个任务模块 · " + totalVideos + " 段仿真视频 · 离线直开";
+    }
+
+    if (dom.btnHeroFeaturedLabel) {
+      dom.btnHeroFeaturedLabel.textContent = "查看 " + featuredCount + " 组实拍对照";
+    }
+    if (dom.btnHeroFeatured) {
+      dom.btnHeroFeatured.hidden = featuredCount === 0;
+    }
+    if (dom.btnHeroCinema) {
+      dom.btnHeroCinema.disabled = totalVideos === 0;
+    }
+
+    if (dom.searchInput) {
+      dom.searchInput.placeholder =
+        "搜索 " + totalVideos + " 段：乌萨奇、倒油、锤子、空调、#31";
+    }
+
+    clearNode(dom.kpiGrid);
+    const stats =
+      data.stats.length > 0
+        ? data.stats
+        : [
+            { label: "任务模块", value: totalModules + " 套" },
+            { label: "演示视频", value: totalVideos + " 段" },
+            { label: "实拍对照", value: featuredCount + " 组" },
+            { label: "离线直开", value: "零依赖" }
+          ];
+
+    stats.forEach(function (stat) {
+      if (!stat) return;
+      const card = el("div", "kpi-card");
+      card.appendChild(el("div", "kpi-card__value", stat.value || "—"));
+      card.appendChild(el("div", "kpi-card__label", stat.label || ""));
+      dom.kpiGrid.appendChild(card);
+    });
+  }
+
+  function renderDomainFilters() {
+    clearNode(dom.domainFilters);
+    const frag = document.createDocumentFragment();
+
+    state.data.domains.forEach(function (d) {
+      if (!d || !d.id) return;
+      const isFeatured = Boolean(d.isFeaturedFilter || d.id === "featured");
+      const count = getDomainCount(d);
+      // Skip empty non-all domains only if truly 0 in fallback mode; keep all standard v2 domains
+      if (d.id !== "all" && count === 0 && state.data.videos.length < 15) return;
+
+      const isActive =
+        state.viewMode === "featured" ? isFeatured : state.activeDomain === d.id;
+
+      const btn = el(
+        "button",
+        "filter-pill" +
+          (isFeatured ? " filter-pill--featured" : "") +
+          (isActive ? " is-active" : "")
+      );
+      btn.type = "button";
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+      btn.setAttribute("data-domain-filter", d.id);
+      if (d.label) btn.title = d.label;
+
+      btn.appendChild(iconForDomain(d.icon));
+      btn.appendChild(el("span", "filter-pill__label", d.shortLabel || d.label || d.id));
+      btn.appendChild(el("span", "filter-pill__count", String(count)));
+      frag.appendChild(btn);
+    });
+
+    dom.domainFilters.appendChild(frag);
+  }
+
+  function syncViewModeUI() {
+    dom.viewModeSwitch.querySelectorAll("[data-view]").forEach(function (btn) {
+      const active = btn.getAttribute("data-view") === state.viewMode;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+
+    if (dom.gridColsControl) {
+      dom.gridColsControl.hidden = state.viewMode !== "grid";
+    }
+  }
+
+  function syncStatusUI() {
+    dom.statusFilters.querySelectorAll("[data-status]").forEach(function (btn) {
+      const active = btn.getAttribute("data-status") === state.activeStatus;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  function syncSearchUI() {
+    const hasQuery = Boolean(state.searchQuery.length > 0);
+    if (dom.searchClear) dom.searchClear.hidden = !hasQuery;
+    if (dom.searchKbd) dom.searchKbd.hidden = hasQuery;
+  }
+
+  function updateToolbarMeta(filteredCount) {
+    const total = state.data ? state.data.videos.length : 0;
+
+    if (state.viewMode === "featured") {
+      const suiteCount = state.data ? state.data.featuredSuites.length : 0;
+      const featuredVids = getFeaturedVideos().length;
+      dom.resultCountPill.textContent = "实拍对照 " + suiteCount + " 组 · " + featuredVids + " 段";
+      dom.resultCountPill.classList.add("is-filtered");
+      dom.btnCinemaFiltered.disabled = featuredVids === 0;
+      return;
+    }
+
+    const isFiltered =
+      state.activeDomain !== "all" ||
+      state.activeStatus !== "all" ||
+      state.searchQuery.trim().length > 0;
+
+    dom.resultCountPill.textContent = "显示 " + filteredCount + " / " + total + " 段";
+    dom.resultCountPill.classList.toggle("is-filtered", isFiltered);
+    dom.btnCinemaFiltered.disabled = filteredCount === 0;
+  }
+
+  /* ------------------------------------------------------------------------
+     Poster-First Lazy Video Card Builder (Zero <video> on Initial Render!)
+     ------------------------------------------------------------------------ */
+  function createBadgeElement(text, dark) {
+    const verified = isVerifiedText(text);
+    let cls = "badge ";
+    if (dark) {
+      cls += verified ? "badge--dark-verified" : "badge--dark-neutral";
+    } else {
+      cls += verified ? "badge--verified" : "badge--neutral";
+    }
+    return el("span", cls, text);
+  }
+
+  function createVideoCard(video, options) {
+    const playlist = options.playlist;
+    const playlistIndex = options.playlistIndex;
+    const contextLabel = options.contextLabel || "";
+    const hideModuleEyebrow = Boolean(options.hideModuleEyebrow);
+
+    const card = el("article", "video-card");
+
+    // 1. Poster-First Media Stage
+    const stage = el("div", "video-stage");
+
+    const posterImg = document.createElement("img");
+    posterImg.className = "video-stage__poster";
+    posterImg.src = video.poster || "";
+    posterImg.alt = video.title || video.moduleName || "仿真视频缩略图";
+    posterImg.loading = "lazy";
+    posterImg.decoding = "async";
+    stage.appendChild(posterImg);
+
+    // Top Overlay Bar
+    const topBar = el("div", "video-stage__top");
+    const leftGroup = el("div", "video-stage__left");
+
+    const statusPill = el(
+      "span",
+      "stage-pill stage-pill--status stage-pill--status-" + video.status
+    );
+    statusPill.appendChild(el("span", "stage-pill__dot"));
+    statusPill.appendChild(document.createTextNode(video.prLabel));
+    leftGroup.appendChild(statusPill);
+
+    if (video.code) {
+      leftGroup.appendChild(el("span", "stage-pill stage-pill--code", video.code));
+    }
+
+    const rightGroup = el("div", "video-stage__right");
+    const durText = formatDuration(video.durationSec);
+    const durPill = durText ? el("span", "stage-pill stage-pill--meta", durText) : null;
+    if (durPill) {
+      rightGroup.appendChild(durPill);
+    }
+
+    topBar.appendChild(leftGroup);
+    topBar.appendChild(rightGroup);
+    stage.appendChild(topBar);
+
+    // Center Frosted Play Badge (Poster State)
+    const playCircle = el("div", "video-stage__play");
+    playCircle.setAttribute("aria-hidden", "true");
+    playCircle.appendChild(iconPlay());
+    stage.appendChild(playCircle);
+
+    // Bottom-Right Quick Inline Preview Toggle
+    const inlineBtn = el("button", "inline-play-btn");
+    inlineBtn.type = "button";
+    inlineBtn.setAttribute("aria-label", "页内静音试播：" + video.title);
+    inlineBtn.appendChild(iconPlay());
+    inlineBtn.appendChild(el("span", "", "页内试播"));
+    stage.appendChild(inlineBtn);
+
+    function openCardInCinema(opener) {
+      openTheater(playlist, playlistIndex, opener || stage, {
+        contextLabel: contextLabel
+      });
+    }
+
+    function activateInlinePlayer() {
+      if (card.classList.contains("is-inline-active") || !video.src) return;
+
+      // Enforce hard cap of MAX_INLINE_VIDEOS concurrent inline <video> elements
+      while (state.inlineEntries.length >= MAX_INLINE_VIDEOS) {
+        const oldest = state.inlineEntries[0];
+        if (oldest && typeof oldest.restore === "function") {
+          oldest.restore();
+        } else {
+          state.inlineEntries.shift();
+        }
+      }
+
+      const videoEl = document.createElement("video");
+      videoEl.className = "video-stage__video";
+      videoEl.controls = true;
+      videoEl.playsInline = true;
+      videoEl.setAttribute("playsinline", "");
+      videoEl.setAttribute("webkit-playsinline", "");
+      videoEl.setAttribute("x5-playsinline", "true");
+      videoEl.setAttribute("x5-video-player-type", "h5");
+      videoEl.muted = true;
+      videoEl.setAttribute("muted", "");
+      videoEl.loop = true;
+      videoEl.preload = "auto";
+      if (video.poster) videoEl.poster = video.poster;
+      videoEl.src = video.src;
+      applyVideoPlaybackRate(videoEl);
+
+      videoEl.addEventListener("loadedmetadata", function () {
+        applyVideoPlaybackRate(videoEl);
+      });
+
+      if (posterImg.parentNode === stage) {
+        stage.replaceChild(videoEl, posterImg);
+      } else {
+        stage.insertBefore(videoEl, topBar);
+      }
+
+      card.classList.add("is-inline-active");
+
+      // Swap top-right overlay to Cinema + Close Inline actions (leaves bottom native controls 100% clear)
+      clearNode(rightGroup);
+
+      const cinemaAction = el("button", "stage-action-btn");
+      cinemaAction.type = "button";
+      cinemaAction.setAttribute("aria-label", "在影院模式中查看大图播放");
+      cinemaAction.appendChild(iconExpand());
+      cinemaAction.appendChild(el("span", "", "影院大图"));
+      cinemaAction.addEventListener("click", function (e) {
+        e.stopPropagation();
+        openCardInCinema(cinemaAction);
+      });
+
+      const exitAction = el("button", "stage-action-btn");
+      exitAction.type = "button";
+      exitAction.setAttribute("aria-label", "关闭页内试播并返回封面");
+      exitAction.appendChild(iconClose());
+      exitAction.appendChild(el("span", "", "退出"));
+
+      rightGroup.appendChild(cinemaAction);
+      rightGroup.appendChild(exitAction);
+
+      const entry = {
+        card: card,
+        stage: stage,
+        videoEl: videoEl,
+        restore: function () {
+          const obs = state.inlineObserver;
+          if (obs) {
+            try {
+              obs.unobserve(videoEl);
+            } catch (_e) {
+              // ignore
+            }
+          }
+          try {
+            videoEl.pause();
+            videoEl.removeAttribute("src");
+            videoEl.load();
+          } catch (_e) {
+            // ignore
+          }
+          if (videoEl.parentNode === stage) {
+            stage.replaceChild(posterImg, videoEl);
+          }
+          card.classList.remove("is-inline-active");
+          clearNode(rightGroup);
+          if (durPill) rightGroup.appendChild(durPill);
+
+          const idx = state.inlineEntries.indexOf(entry);
+          if (idx !== -1) {
+            state.inlineEntries.splice(idx, 1);
+          }
+        }
+      };
+
+      exitAction.addEventListener("click", function (e) {
+        e.stopPropagation();
+        entry.restore();
+      });
+
+      state.inlineEntries.push(entry);
+
+      const obs = ensureInlineObserver();
+      if (obs) obs.observe(videoEl);
+
+      const p = videoEl.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(function () {
+          // Autoplay may require user tap on strict WebViews; native controls are visible
+        });
+      }
+    }
+
+    inlineBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      activateInlinePlayer();
+    });
+
+    stage.addEventListener("click", function () {
+      if (card.classList.contains("is-inline-active")) return;
+      openCardInCinema(stage);
+    });
+
+    card.appendChild(stage);
+
+    // 2. Clean, Restrained Card Body
+    const body = el("div", "video-card__body");
+
+    if (!hideModuleEyebrow && video.moduleName) {
+      const eyebrow = el("div", "video-card__eyebrow");
+      const modBtn = el("button", "video-card__module", video.moduleName);
+      modBtn.type = "button";
+      modBtn.title = "筛选该模块：" + video.moduleName;
+      modBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        applyModuleSearch(video.moduleName);
+      });
+      eyebrow.appendChild(modBtn);
+      body.appendChild(eyebrow);
+    }
+
+    const titleEl = el("h4", "video-card__title", video.title);
+    titleEl.title = video.title;
+    titleEl.addEventListener("click", function () {
+      openCardInCinema(titleEl);
+    });
+    body.appendChild(titleEl);
+
+    if (video.summary) {
+      body.appendChild(el("p", "video-card__summary", video.summary));
+    }
+
+    // Cap card badges to max 3 for calm, uncluttered scannability (all badges shown in Cinema Modal)
+    const displayBadges = video.badges.slice(0, 3);
+    if (displayBadges.length > 0) {
+      const badgeRow = el("div", "badge-row");
+      displayBadges.forEach(function (b) {
+        badgeRow.appendChild(createBadgeElement(b, false));
+      });
+      body.appendChild(badgeRow);
+    }
+
+    card.appendChild(body);
+    return card;
+  }
+
+  /* ------------------------------------------------------------------------
+     Featured Spotlight Strip (Shown in Grid View)
+     ------------------------------------------------------------------------ */
+  function createFeaturedSpotlightStrip(allowDismiss) {
+    const suites = state.data.featuredSuites;
+    if (!suites || suites.length === 0) return null;
+
+    const strip = el("section", "featured-spotlight");
+    strip.setAttribute("aria-label", "精选实拍对照任务推荐");
+
+    const head = el("div", "featured-spotlight__head");
+    const left = el("div", "featured-spotlight__left");
+
+    const badge = el("span", "spotlight-badge");
+    badge.appendChild(iconSpark());
+    badge.appendChild(el("span", "", "1:1 Real-to-Sim 精选实拍对照"));
+    left.appendChild(badge);
+
+    const totalGallery = suites.reduce(function (acc, s) {
+      return acc + (Array.isArray(s.gallery) ? s.gallery.length : 0);
+    }, 0);
+    left.appendChild(
+      el(
+        "span",
+        "featured-spotlight__desc",
+        suites.length + " 组实拍对比套件与 " + totalGallery + " 张高精细节验证图，点击直达对照视图"
+      )
+    );
+    head.appendChild(left);
+
+    const actions = el("div", "featured-spotlight__actions");
+    const goBtn = el("button", "spotlight-link-btn", "进入实拍对照视图 →");
+    goBtn.type = "button";
+    goBtn.addEventListener("click", function () {
+      switchToFeaturedSuite(null);
+    });
+    actions.appendChild(goBtn);
+
+    if (allowDismiss) {
+      const dismissBtn = el("button", "spotlight-dismiss-btn");
+      dismissBtn.type = "button";
+      dismissBtn.setAttribute("aria-label", "收起精选对照导览条");
+      dismissBtn.title = "收起";
+      dismissBtn.appendChild(iconClose());
+      dismissBtn.addEventListener("click", function () {
+        state.spotlightDismissed = true;
+        renderShowcase();
+      });
+      actions.appendChild(dismissBtn);
+    }
+    head.appendChild(actions);
+    strip.appendChild(head);
+
+    const grid = el("div", "spotlight-grid");
+    suites.forEach(function (suite) {
+      const card = el("button", "spotlight-card");
+      card.type = "button";
+      card.setAttribute("aria-label", "查看实拍对照：" + (suite.name || suite.id));
+
+      const media = el("div", "spotlight-card__media");
+      if (suite.refImage) {
+        const refImg = document.createElement("img");
+        refImg.src = suite.refImage;
+        refImg.alt = suite.refCaption || "实拍参考图";
+        refImg.loading = "lazy";
+        refImg.decoding = "async";
+        media.appendChild(refImg);
+      }
+      if (suite.heroImage) {
+        const heroImg = document.createElement("img");
+        heroImg.src = suite.heroImage;
+        heroImg.alt = suite.heroCaption || "仿真渲染图";
+        heroImg.loading = "lazy";
+        heroImg.decoding = "async";
+        media.appendChild(heroImg);
+      }
+      media.appendChild(el("span", "spotlight-card__ratio", "1:1"));
+      card.appendChild(media);
+
+      const info = el("div", "spotlight-card__info");
+      const top = el("div", "spotlight-card__top");
+      const label = (suite.index ? suite.index + " " : "") + (suite.name || "");
+      top.appendChild(el("span", "spotlight-card__title", label));
+
+      const vidCount = getSuiteVideos(suite).length;
+      const galCount = Array.isArray(suite.gallery) ? suite.gallery.length : 0;
+      top.appendChild(
+        el("span", "spotlight-card__meta", vidCount + " 视频 · " + galCount + " 图")
+      );
+      info.appendChild(top);
+
+      if (suite.tagline) {
+        info.appendChild(el("span", "spotlight-card__tagline", suite.tagline));
+      }
+
+      card.appendChild(info);
+      card.addEventListener("click", function () {
+        switchToFeaturedSuite(suite.id);
+      });
+      grid.appendChild(card);
+    });
+
+    strip.appendChild(grid);
+    return strip;
+  }
+
+  /* ------------------------------------------------------------------------
+     Mode 1: Video Grid Renderer (`视频网格`)
+     ------------------------------------------------------------------------ */
+  function renderGridView(videos) {
+    const shell = el("div", "grid-shell");
+    const contextLabel = buildFilterContextLabel();
+
+    const isDefaultUnfiltered =
+      state.activeDomain === "all" &&
+      state.activeStatus === "all" &&
+      !state.searchQuery.trim();
+    const isFeaturedDomain = state.activeDomain === "featured";
+
+    if ((isDefaultUnfiltered && !state.spotlightDismissed) || isFeaturedDomain) {
+      const strip = createFeaturedSpotlightStrip(!isFeaturedDomain);
+      if (strip) shell.appendChild(strip);
+    }
+
+    const grid = el("div", "showcase-grid");
+    grid.setAttribute("data-cols", String(state.gridCols));
+
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < videos.length; i += 1) {
+      frag.appendChild(
+        createVideoCard(videos[i], {
+          playlist: videos,
+          playlistIndex: i,
+          contextLabel: contextLabel
+        })
+      );
+    }
+    grid.appendChild(frag);
+    shell.appendChild(grid);
+    return shell;
+  }
+
+  /* ------------------------------------------------------------------------
+     Mode 2: Modules Grouped View Renderer (`按模块分组`)
+     ------------------------------------------------------------------------ */
+  function renderModulesView(videos) {
+    const shell = el("div", "modules-shell");
+    const groups = groupVideosByModule(videos);
+    const filterContext = buildFilterContextLabel();
+
+    // Map video id -> index inside filtered videos for seamless cinema navigation
+    const globalIndexById = Object.create(null);
+    videos.forEach(function (v, idx) {
+      globalIndexById[v.id] = idx;
+    });
+
+    if (groups.length > 3) {
+      const helper = el("div", "modules-helper-bar");
+      helper.appendChild(
+        el(
+          "span",
+          "modules-helper-bar__summary",
+          "共 " + groups.length + " 个任务模块 · " + videos.length + " 段仿真视频"
+        )
+      );
+
+      const helperActions = el("div", "modules-helper-bar__actions");
+      const expandAllBtn = el("button", "ctrl-btn ctrl-btn--sm", "展开全部");
+      expandAllBtn.type = "button";
+      expandAllBtn.addEventListener("click", function () {
+        state.collapsedModules = Object.create(null);
+        dom.showcaseRoot.querySelectorAll(".module-group").forEach(function (node) {
+          node.classList.remove("is-collapsed");
+          const tgl = node.querySelector(".module-group__toggle");
+          if (tgl) tgl.setAttribute("aria-expanded", "true");
+        });
+      });
+
+      const collapseAllBtn = el("button", "ctrl-btn ctrl-btn--sm", "折叠全部");
+      collapseAllBtn.type = "button";
+      collapseAllBtn.addEventListener("click", function () {
+        pauseAllInlineVideos();
+        groups.forEach(function (g) {
+          state.collapsedModules[g.module.id] = true;
+        });
+        dom.showcaseRoot.querySelectorAll(".module-group").forEach(function (node) {
+          node.classList.add("is-collapsed");
+          const tgl = node.querySelector(".module-group__toggle");
+          if (tgl) tgl.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      helperActions.appendChild(expandAllBtn);
+      helperActions.appendChild(collapseAllBtn);
+      helper.appendChild(helperActions);
+      shell.appendChild(helper);
+    }
+
+    const listWrap = el("div", "modules-list");
+    const frag = document.createDocumentFragment();
+
+    groups.forEach(function (group) {
+      const mod = group.module;
+      const modVideos = group.videos;
+      const isCollapsed = Boolean(state.collapsedModules[mod.id]);
+      const status = normalizeStatus(mod.status);
+      const statusMeta = STATUS_META[status] || STATUS_META.merged;
+      const domainObj = state.data.domainById[mod.domain] || null;
+      const matchedFeatured =
+        state.data.featuredSuiteBySlug[mod.id] || state.data.featuredSuiteById[mod.id] || null;
+
+      const section = el("section", "module-group" + (isCollapsed ? " is-collapsed" : ""));
+      section.setAttribute("data-module-id", mod.id);
+
+      const header = el("div", "module-group__header");
+
+      const toggleBtn = el("button", "module-group__toggle");
+      toggleBtn.type = "button";
+      toggleBtn.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+
+      const chevron = el("span", "module-group__chevron");
+      chevron.appendChild(iconChevronDown());
+      toggleBtn.appendChild(chevron);
+
+      const heading = el("div", "module-group__heading");
+      const meta = el("div", "module-group__meta");
+
+      const stChip = el("span", "module-status-chip module-status-chip--" + status);
+      const dot = el("span", "status-pill__dot status-pill__dot--" + status);
+      stChip.appendChild(dot);
+      stChip.appendChild(document.createTextNode(statusMeta.label));
+      meta.appendChild(stChip);
+
+      if (mod.prNumber !== null && mod.prNumber !== undefined && mod.prNumber !== "") {
+        meta.appendChild(el("span", "module-pr-chip", "PR #" + mod.prNumber));
+      } else if (mod.prLabel && mod.prLabel !== statusMeta.label) {
+        meta.appendChild(el("span", "module-pr-chip", mod.prLabel));
+      }
+
+      if (domainObj) {
+        meta.appendChild(el("span", "module-domain-chip", domainObj.label || domainObj.shortLabel));
+      }
+
+      heading.appendChild(meta);
+      heading.appendChild(el("h3", "module-group__title", mod.name || mod.id));
+      if (mod.tagline) {
+        heading.appendChild(el("p", "module-group__tagline", mod.tagline));
+      }
+      toggleBtn.appendChild(heading);
+
+      toggleBtn.addEventListener("click", function () {
+        const nextCollapsed = !section.classList.contains("is-collapsed");
+        section.classList.toggle("is-collapsed", nextCollapsed);
+        toggleBtn.setAttribute("aria-expanded", nextCollapsed ? "false" : "true");
+        if (nextCollapsed) {
+          state.collapsedModules[mod.id] = true;
+          section.querySelectorAll("video").forEach(function (v) {
+            if (!v.paused) v.pause();
+          });
+        } else {
+          delete state.collapsedModules[mod.id];
+        }
+      });
+
+      header.appendChild(toggleBtn);
+
+      const actions = el("div", "module-group__actions");
+
+      if (matchedFeatured) {
+        const featBtn = el("button", "ctrl-btn ctrl-btn--sm ctrl-btn--accent");
+        featBtn.type = "button";
+        featBtn.appendChild(iconSpark());
+        featBtn.appendChild(el("span", "", "实拍对照"));
+        featBtn.addEventListener("click", function () {
+          switchToFeaturedSuite(matchedFeatured.id);
+        });
+        actions.appendChild(featBtn);
+      }
+
+      actions.appendChild(el("span", "module-count-pill", modVideos.length + " 段"));
+
+      const playGroupBtn = el("button", "ctrl-btn ctrl-btn--sm");
+      playGroupBtn.type = "button";
+      playGroupBtn.appendChild(iconPlay());
+      playGroupBtn.appendChild(el("span", "", "本组连播"));
+      playGroupBtn.addEventListener("click", function () {
+        openTheater(modVideos, 0, playGroupBtn, {
+          contextLabel: "模块：" + (mod.name || mod.id),
+          forcePlayMode: "auto"
+        });
+      });
+      actions.appendChild(playGroupBtn);
+
+      header.appendChild(actions);
+      section.appendChild(header);
+
+      const body = el("div", "module-group__body");
+      const mGrid = el("div", "module-group__grid");
+      mGrid.setAttribute("data-count", String(modVideos.length));
+
+      modVideos.forEach(function (video) {
+        const gIdx =
+          globalIndexById[video.id] !== undefined ? globalIndexById[video.id] : 0;
+        mGrid.appendChild(
+          createVideoCard(video, {
+            playlist: videos,
+            playlistIndex: gIdx,
+            contextLabel: filterContext,
+            hideModuleEyebrow: true
+          })
+        );
+      });
+
+      body.appendChild(mGrid);
+      section.appendChild(body);
+      frag.appendChild(section);
+    });
+
+    listWrap.appendChild(frag);
+    shell.appendChild(listWrap);
+    return shell;
+  }
+
+  /* ------------------------------------------------------------------------
+     Mode 3: Flagship Real-vs-Sim Editorial View (`实拍对照`)
+     ------------------------------------------------------------------------ */
   function getSuiteLightboxItems(suite) {
     const items = [];
     const seen = Object.create(null);
     const prefix = (suite.index ? suite.index + " " : "") + (suite.name || "");
     const gallery = Array.isArray(suite.gallery) ? suite.gallery : [];
 
-    // Pre-index gallery metadata by src so deduplicated heroImage retains its rich caption
     const galleryBySrc = Object.create(null);
     gallery.forEach(function (g) {
       if (g && g.src && !galleryBySrc[g.src]) {
@@ -264,7 +1477,7 @@
       pushUnique({
         src: suite.heroImage,
         tag: prefix + " · MuJoCo 1:1 渲染",
-        title: (match && match.title) || ((suite.name || "资产") + " — 1:1 MuJoCo 仿真渲染"),
+        title: (match && match.title) || (suite.name || "资产") + " — 1:1 MuJoCo 仿真渲染",
         caption: (match && match.caption) || suite.heroCaption || ""
       });
     }
@@ -273,7 +1486,7 @@
       pushUnique({
         src: g.src,
         tag: prefix + " · 细节验证图",
-        title: g.title || (suite.name + " 细节图"),
+        title: g.title || (suite.name || "") + " 细节图",
         caption: g.caption || ""
       });
     });
@@ -287,339 +1500,6 @@
     return 0;
   }
 
-  /* ------------------------------------------------------------------------
-     Video Sync & Playback Controls
-     ------------------------------------------------------------------------ */
-  function getGridVideos(container) {
-    const scope = container || dom.showcaseRoot;
-    return Array.prototype.slice.call(scope.querySelectorAll("video[data-grid-video='true']"));
-  }
-
-  function applyVideoSettings(videoEl) {
-    if (!videoEl) return;
-    videoEl.loop = state.loop;
-    videoEl.defaultPlaybackRate = state.playbackRate;
-    try {
-      videoEl.playbackRate = state.playbackRate;
-    } catch (_err) {
-      // Ignore rare browser errors before media initialization
-    }
-  }
-
-  function syncAllVideos() {
-    getGridVideos().forEach(applyVideoSettings);
-    applyVideoSettings(dom.theaterVideo);
-    updatePlaybackStatus();
-  }
-
-  function playVideosInScope(scope) {
-    const videos = getGridVideos(scope);
-    videos.forEach(function (v) {
-      v.muted = true;
-      applyVideoSettings(v);
-      const p = v.play();
-      if (p && typeof p.catch === "function") {
-        p.catch(function () {
-          // Gracefully ignore browser autoplay/abort rejections
-        });
-      }
-    });
-    updatePlaybackStatus();
-  }
-
-  function pauseVideosInScope(scope) {
-    getGridVideos(scope).forEach(function (v) {
-      if (!v.paused) {
-        v.pause();
-      }
-    });
-    updatePlaybackStatus();
-  }
-
-  function setPlaybackRate(rate) {
-    const parsed = Number(rate);
-    if (!Number.isFinite(parsed) || parsed <= 0) return;
-    state.playbackRate = parsed;
-
-    [dom.globalSpeedGroup, dom.theaterSpeedGroup].forEach(function (group) {
-      if (!group) return;
-      const btns = group.querySelectorAll("[data-speed]");
-      btns.forEach(function (btn) {
-        const active = Number(btn.getAttribute("data-speed")) === parsed;
-        btn.classList.toggle("is-active", active);
-        btn.setAttribute("aria-pressed", active ? "true" : "false");
-      });
-    });
-
-    syncAllVideos();
-  }
-
-  function setLoopEnabled(enabled) {
-    state.loop = Boolean(enabled);
-
-    [dom.btnLoopToggle, dom.theaterLoopToggle].forEach(function (btn) {
-      if (!btn) return;
-      btn.classList.toggle("is-active", state.loop);
-      btn.setAttribute("aria-pressed", state.loop ? "true" : "false");
-    });
-
-    syncAllVideos();
-  }
-
-  function updatePlaybackStatus() {
-    if (!dom.playbackStatus) return;
-    const videos = getGridVideos();
-    const total = videos.length;
-    let playing = 0;
-    videos.forEach(function (v) {
-      if (!v.paused && !v.ended) playing += 1;
-    });
-
-    clearNode(dom.playbackStatus);
-    const dot = el("span", "playback-status__dot");
-    dot.setAttribute("aria-hidden", "true");
-    dom.playbackStatus.appendChild(dot);
-
-    const rateLabel = state.playbackRate + "×";
-    if (total === 0) {
-      dom.playbackStatus.classList.remove("is-playing");
-      dom.playbackStatus.appendChild(document.createTextNode("无视频"));
-    } else if (playing > 0) {
-      dom.playbackStatus.classList.add("is-playing");
-      dom.playbackStatus.appendChild(
-        document.createTextNode("播放中 " + playing + "/" + total + " · " + rateLabel)
-      );
-    } else {
-      dom.playbackStatus.classList.remove("is-playing");
-      dom.playbackStatus.appendChild(
-        document.createTextNode("当前 " + total + " 段 · " + rateLabel)
-      );
-    }
-  }
-
-  /* ------------------------------------------------------------------------
-     Header, KPI & Filter Rendering
-     ------------------------------------------------------------------------ */
-  function renderHero() {
-    const data = state.data;
-    const suites = getSuites();
-    const totalVideos = getTotalVideoCount(suites);
-
-    if (data.title) {
-      document.title = data.title;
-      dom.heroTitle.textContent = data.title;
-      dom.footerBrand.textContent = data.title;
-    }
-    if (data.subtitle) {
-      dom.heroSubtitle.textContent = data.subtitle;
-    }
-
-    // Update wall toggle label dynamically with exact total count
-    clearNode(dom.viewWallLabel);
-    dom.viewWallLabel.appendChild(document.createTextNode("纯视频墙"));
-    dom.viewWallLabel.appendChild(
-      el("span", "hide-md", "（一屏速览全部 " + totalVideos + " 段）")
-    );
-
-    if (dom.heroMetaNote) {
-      dom.heroMetaNote.textContent =
-        suites.length + " 套资产 · " + totalVideos + " 段仿真视频 · 离线直开";
-    }
-
-    // KPI Cards
-    clearNode(dom.kpiGrid);
-    const stats = Array.isArray(data.stats) ? data.stats : [];
-    stats.forEach(function (stat) {
-      if (!stat) return;
-      const card = el("div", "kpi-card");
-      card.appendChild(el("div", "kpi-card__value", stat.value || "—"));
-      card.appendChild(el("div", "kpi-card__label", stat.label || ""));
-      dom.kpiGrid.appendChild(card);
-    });
-  }
-
-  function renderSuiteFilters() {
-    clearNode(dom.suiteFilters);
-    const suites = getSuites();
-    const totalVideos = getTotalVideoCount(suites);
-
-    // "All" pill
-    const allBtn = el(
-      "button",
-      "filter-pill" + (state.activeSuiteId === "all" ? " is-active" : "")
-    );
-    allBtn.type = "button";
-    allBtn.setAttribute("role", "tab");
-    allBtn.setAttribute("aria-selected", state.activeSuiteId === "all" ? "true" : "false");
-    allBtn.setAttribute("data-suite-filter", "all");
-    allBtn.appendChild(el("span", "filter-pill__label", "全部任务"));
-    allBtn.appendChild(el("span", "filter-pill__count", String(totalVideos)));
-    dom.suiteFilters.appendChild(allBtn);
-
-    suites.forEach(function (suite) {
-      const isActive = state.activeSuiteId === suite.id;
-      const btn = el("button", "filter-pill" + (isActive ? " is-active" : ""));
-      btn.type = "button";
-      btn.setAttribute("role", "tab");
-      btn.setAttribute("aria-selected", isActive ? "true" : "false");
-      btn.setAttribute("data-suite-filter", suite.id);
-
-      const rawName = String(suite.name || suite.id || "");
-      const idx = suite.index ? String(suite.index) : "";
-      if (idx && !rawName.startsWith(idx)) {
-        btn.appendChild(el("span", "filter-pill__idx", idx));
-      }
-      btn.appendChild(el("span", "filter-pill__label", rawName));
-
-      const count = Array.isArray(suite.videos) ? suite.videos.length : 0;
-      btn.appendChild(el("span", "filter-pill__count", String(count)));
-      dom.suiteFilters.appendChild(btn);
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     Video Card Builder (Shared by Full Mode & Pure Video Wall Mode)
-     ------------------------------------------------------------------------ */
-  function createBadgeElement(text, dark) {
-    const verified = isVerifiedText(text);
-    let cls = "badge ";
-    if (dark) {
-      cls += verified ? "badge--dark-verified" : "badge--dark-neutral";
-    } else {
-      cls += verified ? "badge--verified" : "badge--neutral";
-    }
-    return el("span", cls, text);
-  }
-
-  function createVideoCard(suite, video, options) {
-    const isWall = Boolean(options && options.isWall);
-    const playlist = options.playlist;
-    const playlistIndex = options.playlistIndex;
-
-    const card = el("article", "video-card" + (isWall ? " video-card--wall" : ""));
-
-    // Video Stage
-    const stage = el("div", "video-stage");
-
-    const videoEl = document.createElement("video");
-    videoEl.controls = true;
-    videoEl.playsInline = true;
-    videoEl.setAttribute("playsinline", "");
-    videoEl.setAttribute("webkit-playsinline", "");
-    videoEl.setAttribute("x5-playsinline", "true");
-    videoEl.setAttribute("x5-video-player-type", "h5");
-    videoEl.muted = true;
-    videoEl.setAttribute("muted", "");
-    videoEl.loop = state.loop;
-    videoEl.preload = "metadata";
-    videoEl.setAttribute("data-grid-video", "true");
-    if (video.poster) {
-      videoEl.poster = video.poster;
-    }
-    if (video.src) {
-      videoEl.src = video.src;
-    }
-    applyVideoSettings(videoEl);
-
-    videoEl.addEventListener("loadedmetadata", function () {
-      applyVideoSettings(videoEl);
-    });
-    videoEl.addEventListener("play", function () {
-      applyVideoSettings(videoEl);
-      card.classList.add("is-playing");
-      updatePlaybackStatus();
-    });
-    videoEl.addEventListener("pause", function () {
-      card.classList.remove("is-playing");
-      updatePlaybackStatus();
-    });
-    videoEl.addEventListener("ended", function () {
-      card.classList.remove("is-playing");
-      updatePlaybackStatus();
-    });
-
-    stage.appendChild(videoEl);
-
-    // Top Overlay Bar (does not collide with bottom native video controls)
-    const topBar = el("div", "video-stage__top");
-    const leftGroup = el("div", "video-stage__left");
-
-    if (video.code) {
-      leftGroup.appendChild(el("span", "stage-pill stage-pill--code", video.code));
-    }
-    if (isWall && suite) {
-      const suiteLabel =
-        (suite.index ? suite.index + " " : "") + (suite.name || suite.id || "");
-      leftGroup.appendChild(el("span", "stage-pill stage-pill--suite", suiteLabel));
-    }
-
-    const rightGroup = el("div", "video-stage__right");
-
-    const metaParts = [];
-    const dur = formatDuration(video.durationSec);
-    const sz = formatSize(video.sizeMB);
-    if (dur) metaParts.push(dur);
-    if (sz) metaParts.push(sz);
-    if (metaParts.length > 0) {
-      rightGroup.appendChild(
-        el("span", "stage-pill stage-pill--meta", metaParts.join(" · "))
-      );
-    }
-
-    const theaterBtn = el("button", "theater-btn");
-    theaterBtn.type = "button";
-    theaterBtn.setAttribute("aria-label", "在影院模式中查看大图播放：" + (video.title || video.code || ""));
-    theaterBtn.appendChild(iconExpand());
-    theaterBtn.appendChild(el("span", "", "影院大图"));
-    theaterBtn.addEventListener("click", function () {
-      openTheater(playlist, playlistIndex, theaterBtn);
-    });
-    rightGroup.appendChild(theaterBtn);
-
-    topBar.appendChild(leftGroup);
-    topBar.appendChild(rightGroup);
-    stage.appendChild(topBar);
-    card.appendChild(stage);
-
-    // Card Body
-    const body = el("div", "video-card__body");
-
-    const titleRow = el("div", "video-card__title-row");
-    titleRow.appendChild(
-      el("h4", "video-card__title", video.title || video.caseName || video.code || "仿真演示")
-    );
-    if (
-      !isWall &&
-      video.caseName &&
-      video.caseName !== video.title &&
-      video.caseName !== video.code
-    ) {
-      const caseSpan = el("span", "video-card__case", video.caseName);
-      caseSpan.title = video.caseName;
-      titleRow.appendChild(caseSpan);
-    }
-    body.appendChild(titleRow);
-
-    if (video.summary) {
-      body.appendChild(el("p", "video-card__summary", video.summary));
-    }
-
-    const badges = Array.isArray(video.badges) ? video.badges : [];
-    if (badges.length > 0) {
-      const badgeRow = el("div", "badge-row");
-      badges.forEach(function (b) {
-        if (b) badgeRow.appendChild(createBadgeElement(b, false));
-      });
-      body.appendChild(badgeRow);
-    }
-
-    card.appendChild(body);
-    return card;
-  }
-
-  /* ------------------------------------------------------------------------
-     Full Mode Renderer
-     ------------------------------------------------------------------------ */
   function createComparisonCard(opts) {
     const btn = el("button", "compare-card");
     btn.type = "button";
@@ -656,16 +1536,51 @@
     return btn;
   }
 
-  function renderFullMode(suites, playlist) {
-    const wrapper = el("div", "suite-list");
+  function renderFeaturedView() {
+    const suites = state.data.featuredSuites;
+    const allFeaturedVideos = getFeaturedVideos();
+    const container = el("div", "featured-editorial");
 
-    // Precompute starting index in global playlist for each suite
-    let videoOffset = 0;
+    if (suites.length > 1) {
+      const jumpBar = el("div", "featured-jump-bar");
+      const linksWrap = el("div", "featured-jump-bar__links");
+
+      suites.forEach(function (suite) {
+        const a = el("a", "featured-jump-pill");
+        a.href = "#suite-" + (suite.id || "");
+        if (suite.index) {
+          a.appendChild(el("span", "featured-jump-pill__idx", suite.index));
+        }
+        a.appendChild(document.createTextNode(suite.name || suite.id || ""));
+        linksWrap.appendChild(a);
+      });
+      jumpBar.appendChild(linksWrap);
+
+      if (allFeaturedVideos.length > 0) {
+        const playFeaturedBtn = el("button", "ctrl-btn ctrl-btn--sm ctrl-btn--accent");
+        playFeaturedBtn.type = "button";
+        playFeaturedBtn.appendChild(iconPlay());
+        playFeaturedBtn.appendChild(
+          el("span", "", "影院连播全部精选 (" + allFeaturedVideos.length + ")")
+        );
+        playFeaturedBtn.addEventListener("click", function () {
+          openTheater(allFeaturedVideos, 0, playFeaturedBtn, {
+            contextLabel: "精选实拍对照（" + suites.length + " 组核心任务）",
+            forcePlayMode: "auto"
+          });
+        });
+        jumpBar.appendChild(playFeaturedBtn);
+      }
+
+      container.appendChild(jumpBar);
+    }
+
+    const wrapper = el("div", "suite-list");
 
     suites.forEach(function (suite) {
       const section = el("section", "suite-section");
       section.id = "suite-" + (suite.id || "");
-      const videos = Array.isArray(suite.videos) ? suite.videos : [];
+      const suiteVideos = getSuiteVideos(suite);
       const lightboxItems = getSuiteLightboxItems(suite);
 
       // 1. Suite Header
@@ -679,7 +1594,7 @@
       if (suite.slug) {
         metaRow.appendChild(el("span", "suite-slug-badge", suite.slug));
       }
-      metaRow.appendChild(el("span", "suite-count-badge", videos.length + " 段演示视频"));
+      metaRow.appendChild(el("span", "suite-count-badge", suiteVideos.length + " 段演示视频"));
       headerMain.appendChild(metaRow);
 
       headerMain.appendChild(el("h2", "suite-title", suite.name || suite.id || ""));
@@ -771,52 +1686,47 @@
         section.appendChild(panel);
       }
 
-      // 3. Video Grid (2-column responsive)
-      if (videos.length > 0) {
+      // 3. Rollout Videos (Poster-First Lazy Cards)
+      if (suiteVideos.length > 0) {
         const videoBlock = el("div", "video-block");
         const subHead = el("div", "subsection-head");
 
         const subTitle = el("h3", "subsection-title");
         subTitle.appendChild(document.createTextNode("仿真执行视频"));
-        subTitle.appendChild(el("span", "subsection-title__en", "ROLLOUT VIDEOS · " + videos.length));
+        subTitle.appendChild(
+          el("span", "subsection-title__en", "ROLLOUT VIDEOS · " + suiteVideos.length)
+        );
         subHead.appendChild(subTitle);
 
         const subActions = el("div", "subsection-actions");
-        const suitePlayBtn = el("button", "ctrl-btn ctrl-btn--sm");
-        suitePlayBtn.type = "button";
-        suitePlayBtn.appendChild(iconPlaySmall());
-        suitePlayBtn.appendChild(el("span", "", "播放本组"));
-        suitePlayBtn.addEventListener("click", function () {
-          playVideosInScope(videoBlock);
+        const playSuiteBtn = el("button", "ctrl-btn ctrl-btn--sm");
+        playSuiteBtn.type = "button";
+        playSuiteBtn.appendChild(iconPlay());
+        playSuiteBtn.appendChild(el("span", "", "本组连播"));
+        playSuiteBtn.addEventListener("click", function () {
+          openTheater(suiteVideos, 0, playSuiteBtn, {
+            contextLabel: "实拍对照 · " + (suite.name || suite.id),
+            forcePlayMode: "auto"
+          });
         });
-
-        const suitePauseBtn = el("button", "ctrl-btn ctrl-btn--sm");
-        suitePauseBtn.type = "button";
-        suitePauseBtn.appendChild(iconPauseSmall());
-        suitePauseBtn.appendChild(el("span", "", "暂停本组"));
-        suitePauseBtn.addEventListener("click", function () {
-          pauseVideosInScope(videoBlock);
-        });
-
-        subActions.appendChild(suitePlayBtn);
-        subActions.appendChild(suitePauseBtn);
+        subActions.appendChild(playSuiteBtn);
         subHead.appendChild(subActions);
         videoBlock.appendChild(subHead);
 
         const vGrid = el("div", "video-grid");
-        videos.forEach(function (video, idx) {
-          const card = createVideoCard(suite, video, {
-            isWall: false,
-            playlist: playlist,
-            playlistIndex: videoOffset + idx
-          });
-          vGrid.appendChild(card);
+        suiteVideos.forEach(function (video, idx) {
+          vGrid.appendChild(
+            createVideoCard(video, {
+              playlist: suiteVideos,
+              playlistIndex: idx,
+              contextLabel: "实拍对照 · " + (suite.name || suite.id),
+              hideModuleEyebrow: true
+            })
+          );
         });
         videoBlock.appendChild(vGrid);
         section.appendChild(videoBlock);
       }
-
-      videoOffset += videos.length;
 
       // 4. Detail & Verification Gallery Strip
       const gallery = Array.isArray(suite.gallery)
@@ -861,12 +1771,8 @@
           gBtn.appendChild(thumb);
 
           const gBody = el("div", "gallery-card__body");
-          if (item.title) {
-            gBody.appendChild(el("div", "gallery-card__title", item.title));
-          }
-          if (item.caption) {
-            gBody.appendChild(el("div", "gallery-card__caption", item.caption));
-          }
+          if (item.title) gBody.appendChild(el("div", "gallery-card__title", item.title));
+          if (item.caption) gBody.appendChild(el("div", "gallery-card__caption", item.caption));
           gBtn.appendChild(gBody);
 
           gBtn.addEventListener("click", function () {
@@ -883,116 +1789,283 @@
       wrapper.appendChild(section);
     });
 
-    return wrapper;
+    container.appendChild(wrapper);
+    return container;
   }
 
   /* ------------------------------------------------------------------------
-     Pure Video Wall Mode Renderer
+     Empty State Renderer
      ------------------------------------------------------------------------ */
-  function renderWallMode(playlist) {
-    const shell = el("div", "wall-shell");
+  function renderEmptyState(isMissingData) {
+    const box = el("div", "empty-state");
+    const iconWrap = el("div", "empty-state__icon");
+    iconWrap.appendChild(iconSearch());
+    box.appendChild(iconWrap);
 
-    const banner = el("div", "wall-banner");
-    const left = el("div", "wall-banner__left");
-    left.appendChild(
-      el("span", "wall-banner__title", "纯视频墙模式 · 共 " + playlist.length + " 段演示视频")
-    );
-    left.appendChild(
-      el("span", "wall-banner__tip", "点击上方「全部播放」与「2×」可同屏高速联播所有任务")
-    );
-    banner.appendChild(left);
-    shell.appendChild(banner);
-
-    const grid = el("div", "video-wall-grid");
-    grid.setAttribute("data-cols", String(state.wallCols));
-
-    playlist.forEach(function (entry, idx) {
-      const card = createVideoCard(entry.suite, entry.video, {
-        isWall: true,
-        playlist: playlist,
-        playlistIndex: idx
-      });
-      grid.appendChild(card);
-    });
-
-    shell.appendChild(grid);
-    return shell;
-  }
-
-  /* ------------------------------------------------------------------------
-     Main Render Orchestrator
-     ------------------------------------------------------------------------ */
-  function renderShowcase() {
-    // Pause any existing grid videos before replacing DOM
-    pauseVideosInScope(dom.showcaseRoot);
-    clearNode(dom.showcaseRoot);
-
-    const suites = getVisibleSuites();
-    const playlist = getVisiblePlaylist();
-
-    if (dom.wallColsControl) {
-      dom.wallColsControl.hidden = state.viewMode !== "wall";
+    if (isMissingData) {
+      box.appendChild(el("h3", "empty-state__title", "暂无可展示的任务数据"));
+      box.appendChild(
+        el("p", "empty-state__desc", "请确认 data.js 与 media/ 目录已位于当前站点文件夹中。")
+      );
+      return box;
     }
 
-    if (suites.length === 0 || (state.viewMode === "wall" && playlist.length === 0)) {
-      const empty = el("div", "empty-state");
-      empty.appendChild(el("h3", "empty-state__title", "暂无可展示的任务内容"));
-      empty.appendChild(
-        el("p", "empty-state__desc", "请确认 data.js 与 media/ 目录已在当前路径下生成完毕。")
-      );
-      dom.showcaseRoot.appendChild(empty);
-      updatePlaybackStatus();
+    box.appendChild(el("h3", "empty-state__title", "未找到匹配的仿真任务"));
+    box.appendChild(
+      el(
+        "p",
+        "empty-state__desc",
+        "当前筛选条件（" + buildFilterContextLabel() + "）下暂无匹配结果，可尝试更换关键词或重置筛选。"
+      )
+    );
+
+    const actions = el("div", "empty-state__actions");
+    const resetBtn = el("button", "ctrl-btn ctrl-btn--primary", "重置全部筛选");
+    resetBtn.type = "button";
+    resetBtn.addEventListener("click", resetAllFilters);
+    actions.appendChild(resetBtn);
+    box.appendChild(actions);
+    return box;
+  }
+
+  /* ------------------------------------------------------------------------
+     Main Render Orchestrator & State Transitions
+     ------------------------------------------------------------------------ */
+  function renderShowcase() {
+    cleanupAllInlineVideos();
+    clearNode(dom.showcaseRoot);
+
+    if (!state.data || state.data.videos.length === 0) {
+      updateToolbarMeta(0);
+      dom.showcaseRoot.appendChild(renderEmptyState(true));
       return;
     }
 
-    if (state.viewMode === "wall") {
-      dom.showcaseRoot.appendChild(renderWallMode(playlist));
-    } else {
-      dom.showcaseRoot.appendChild(renderFullMode(suites, playlist));
+    if (state.viewMode === "featured") {
+      updateToolbarMeta(getFeaturedVideos().length);
+      if (state.data.featuredSuites.length === 0) {
+        dom.showcaseRoot.appendChild(renderEmptyState(false));
+      } else {
+        dom.showcaseRoot.appendChild(renderFeaturedView());
+      }
+      return;
     }
 
-    updatePlaybackStatus();
+    const filtered = getFilteredVideos();
+    updateToolbarMeta(filtered.length);
+
+    if (filtered.length === 0) {
+      dom.showcaseRoot.appendChild(renderEmptyState(false));
+      return;
+    }
+
+    if (state.viewMode === "modules") {
+      dom.showcaseRoot.appendChild(renderModulesView(filtered));
+    } else {
+      dom.showcaseRoot.appendChild(renderGridView(filtered));
+    }
+  }
+
+  function resetAllFilters() {
+    state.activeDomain = "all";
+    state.activeStatus = "all";
+    state.searchQuery = "";
+    if (dom.searchInput) dom.searchInput.value = "";
+    if (state.viewMode === "featured") {
+      state.viewMode = state.lastBrowseViewMode || "grid";
+    }
+    syncSearchUI();
+    syncStatusUI();
+    syncViewModeUI();
+    renderDomainFilters();
+    renderShowcase();
+  }
+
+  function applyModuleSearch(moduleName) {
+    state.searchQuery = moduleName || "";
+    if (dom.searchInput) dom.searchInput.value = state.searchQuery;
+    state.activeDomain = "all";
+    state.activeStatus = "all";
+    if (state.viewMode === "featured") {
+      state.viewMode = state.lastBrowseViewMode || "grid";
+    }
+    syncSearchUI();
+    syncStatusUI();
+    syncViewModeUI();
+    renderDomainFilters();
+    renderShowcase();
+    scrollToControlBarIfStuck();
+  }
+
+  function switchToFeaturedSuite(suiteId) {
+    state.viewMode = "featured";
+    syncViewModeUI();
+    renderDomainFilters();
+    renderShowcase();
+
+    window.requestAnimationFrame(function () {
+      if (suiteId) {
+        const target = document.getElementById("suite-" + suiteId);
+        if (target && typeof target.scrollIntoView === "function") {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+      }
+      if (dom.controlBar) {
+        const top = Math.max(0, dom.controlBar.offsetTop - 4);
+        window.scrollTo({ top: top, behavior: "smooth" });
+      }
+    });
+  }
+
+  function scrollToControlBarIfStuck() {
+    if (!dom.controlBar) return;
+    const rect = dom.controlBar.getBoundingClientRect();
+    if (rect.top <= 1 && window.scrollY > dom.controlBar.offsetTop) {
+      window.scrollTo({ top: Math.max(0, dom.controlBar.offsetTop - 4), behavior: "smooth" });
+    }
   }
 
   /* ------------------------------------------------------------------------
-     Theater Video Modal
+     Flagship Cinema Split-Modal Playlist (`#theater-modal`)
      ------------------------------------------------------------------------ */
+  function syncTheaterSpeedUI() {
+    dom.theaterSpeedGroup.querySelectorAll("[data-speed]").forEach(function (btn) {
+      const active = Number(btn.getAttribute("data-speed")) === state.playbackRate;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  function syncTheaterPlaymodeUI() {
+    dom.theaterPlaymodeGroup.querySelectorAll("[data-playmode]").forEach(function (btn) {
+      const active = btn.getAttribute("data-playmode") === state.cinemaPlayMode;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    if (dom.theaterVideo) {
+      dom.theaterVideo.loop = state.cinemaPlayMode === "loop";
+    }
+  }
+
+  function setPlaybackRate(rate) {
+    const parsed = Number(rate);
+    if (!Number.isFinite(parsed) || parsed <= 0) return;
+    state.playbackRate = parsed;
+    syncTheaterSpeedUI();
+    applyVideoPlaybackRate(dom.theaterVideo);
+    state.inlineEntries.forEach(function (entry) {
+      if (entry && entry.videoEl) applyVideoPlaybackRate(entry.videoEl);
+    });
+  }
+
+  function setCinemaPlayMode(mode, byUser) {
+    if (mode !== "loop" && mode !== "auto") return;
+    state.cinemaPlayMode = mode;
+    if (byUser) state.userSetPlayMode = true;
+    syncTheaterPlaymodeUI();
+  }
+
+  function buildTheaterQueue() {
+    clearNode(dom.theaterQueueList);
+    const items = state.theater.items;
+    dom.theaterQueueCount.textContent = items.length + " 段";
+    dom.theaterQueueContext.textContent = state.theater.contextLabel || "";
+    dom.theaterQueueContext.hidden = !state.theater.contextLabel;
+
+    const frag = document.createDocumentFragment();
+    items.forEach(function (video, idx) {
+      const itemBtn = el("button", "queue-item");
+      itemBtn.type = "button";
+      itemBtn.setAttribute("role", "option");
+      itemBtn.setAttribute("data-queue-index", String(idx));
+
+      itemBtn.appendChild(el("span", "queue-item__idx", String(idx + 1).padStart(2, "0")));
+
+      const thumb = el("div", "queue-item__thumb");
+      const img = document.createElement("img");
+      img.src = video.poster || "";
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      thumb.appendChild(img);
+      const tag = el("span", "queue-item__playing-tag", "播放中");
+      tag.hidden = true;
+      thumb.appendChild(tag);
+      itemBtn.appendChild(thumb);
+
+      const body = el("div", "queue-item__body");
+      body.appendChild(el("span", "queue-item__title", video.title));
+
+      const sub = el("div", "queue-item__sub");
+      const modText = video.moduleName + (video.prLabel ? " · " + video.prLabel : "");
+      sub.appendChild(el("span", "queue-item__module", modText));
+      const dur = formatDuration(video.durationSec);
+      if (dur) sub.appendChild(el("span", "queue-item__dur", dur));
+      body.appendChild(sub);
+
+      itemBtn.appendChild(body);
+      frag.appendChild(itemBtn);
+    });
+
+    dom.theaterQueueList.appendChild(frag);
+  }
+
+  function syncActiveQueueItem(scrollIntoView) {
+    const idx = state.theater.index;
+    const buttons = dom.theaterQueueList.querySelectorAll(".queue-item");
+    buttons.forEach(function (btn, i) {
+      const active = i === idx;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+      const tag = btn.querySelector(".queue-item__playing-tag");
+      if (tag) tag.hidden = !active;
+      if (active && scrollIntoView && typeof btn.scrollIntoView === "function") {
+        btn.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+  }
+
   function renderTheaterSlide() {
     const items = state.theater.items;
     const idx = state.theater.index;
-    const entry = items[idx];
-    if (!entry) return;
+    const video = items[idx];
+    if (!video) return;
 
-    const suite = entry.suite || {};
-    const video = entry.video || {};
+    const domainObj = state.data && state.data.domainById[video.domain];
+    const domainLabel = domainObj ? domainObj.shortLabel || domainObj.label : "";
+    dom.theaterDomainBadge.textContent = domainLabel;
+    dom.theaterDomainBadge.hidden = !domainLabel;
 
-    const suiteLabel =
-      (suite.index ? suite.index + " " : "") + (suite.name || suite.id || "");
-    dom.theaterSuiteBadge.textContent = suiteLabel;
-    dom.theaterSuiteBadge.hidden = !suiteLabel;
+    dom.theaterStatusBadge.className =
+      "modal__chip modal__chip--status-" + normalizeStatus(video.status);
+    dom.theaterStatusBadge.textContent = video.prLabel || "";
+    dom.theaterStatusBadge.hidden = !video.prLabel;
 
-    dom.theaterCodeBadge.textContent = video.code || "";
+    dom.theaterCodeBadge.textContent = video.code ? "#" + video.code : "";
     dom.theaterCodeBadge.hidden = !video.code;
 
     dom.theaterTitle.textContent = video.title || video.caseName || "仿真演示视频";
     dom.theaterCounter.textContent = idx + 1 + " / " + items.length;
 
+    dom.theaterModuleLine.textContent = video.moduleName || "";
+    dom.theaterModuleLine.hidden = !video.moduleName;
+
     dom.theaterSummary.textContent = video.summary || "";
     dom.theaterSummary.hidden = !video.summary;
 
     clearNode(dom.theaterBadges);
-    const badges = Array.isArray(video.badges) ? video.badges : [];
-    badges.forEach(function (b) {
-      if (b) dom.theaterBadges.appendChild(createBadgeElement(b, true));
+    video.badges.forEach(function (b) {
+      dom.theaterBadges.appendChild(createBadgeElement(b, true));
     });
 
     const techParts = [];
-    if (video.caseName) techParts.push(video.caseName);
     if (video.resolution) techParts.push(video.resolution);
     const dur = formatDuration(video.durationSec);
     if (dur) techParts.push(dur);
     const sz = formatSize(video.sizeMB);
     if (sz) techParts.push(sz);
+    if (video.caseName) techParts.push(video.caseName);
     dom.theaterTechMeta.textContent = techParts.join(" · ");
 
     const disableNav = items.length <= 1;
@@ -1000,6 +2073,8 @@
     dom.theaterNext.disabled = disableNav;
     dom.theaterPrevBtn.disabled = disableNav;
     dom.theaterNextBtn.disabled = disableNav;
+
+    syncActiveQueueItem(true);
 
     const tv = dom.theaterVideo;
     tv.pause();
@@ -1010,34 +2085,51 @@
     }
     tv.src = video.src || "";
     tv.muted = true;
-    applyVideoSettings(tv);
+    tv.loop = state.cinemaPlayMode === "loop";
+    applyVideoPlaybackRate(tv);
     tv.load();
 
     const playPromise = tv.play();
     if (playPromise && typeof playPromise.catch === "function") {
       playPromise.catch(function () {
-        // Autoplay might be deferred on some mobile WebViews; user can tap play
+        // Gracefully ignore mobile autoplay restrictions
       });
     }
   }
 
-  function openTheater(items, startIndex, openerEl) {
-    if (!Array.isArray(items) || items.length === 0) return;
+  function openTheater(videos, startIndex, openerEl, options) {
+    if (!Array.isArray(videos) || videos.length === 0) return;
 
-    // Pause background grid videos automatically
-    pauseVideosInScope(dom.showcaseRoot);
+    pauseAllInlineVideos();
+
+    const opts = options || {};
+    if (opts.forcePlayMode) {
+      setCinemaPlayMode(opts.forcePlayMode, false);
+    } else if (!state.userSetPlayMode) {
+      setCinemaPlayMode("loop", false);
+    }
 
     state.theater.isOpen = true;
-    state.theater.items = items;
-    state.theater.index = Math.max(0, Math.min(startIndex, items.length - 1));
+    state.theater.items = videos.slice();
+    state.theater.index = Math.max(0, Math.min(startIndex || 0, videos.length - 1));
+    state.theater.contextLabel = opts.contextLabel || buildFilterContextLabel();
     state.theater.openerEl = openerEl || null;
 
+    syncTheaterSpeedUI();
+    syncTheaterPlaymodeUI();
+    buildTheaterQueue();
     renderTheaterSlide();
 
     dom.theaterModal.classList.add("is-open");
     dom.theaterModal.setAttribute("aria-hidden", "false");
     document.body.classList.add("modal-open");
-    dom.theaterClose.focus();
+    updateFabVisibility();
+
+    if (dom.theaterPanel) {
+      dom.theaterPanel.focus();
+    } else {
+      dom.theaterClose.focus();
+    }
   }
 
   function closeTheater() {
@@ -1051,6 +2143,7 @@
     if (!state.lightbox.isOpen) {
       document.body.classList.remove("modal-open");
     }
+    updateFabVisibility();
 
     if (state.theater.openerEl && document.contains(state.theater.openerEl)) {
       state.theater.openerEl.focus();
@@ -1066,7 +2159,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     Image Lightbox Modal
+     Image Lightbox Modal (`#lightbox-modal`)
      ------------------------------------------------------------------------ */
   function renderLightboxSlide() {
     const items = state.lightbox.items;
@@ -1108,6 +2201,7 @@
     }
     dom.lightboxThumbs.hidden = false;
 
+    const frag = document.createDocumentFragment();
     items.forEach(function (item, idx) {
       const btn = el("button", "lightbox__thumb-btn");
       btn.type = "button";
@@ -1121,8 +2215,9 @@
         state.lightbox.index = idx;
         renderLightboxSlide();
       });
-      dom.lightboxThumbs.appendChild(btn);
+      frag.appendChild(btn);
     });
+    dom.lightboxThumbs.appendChild(frag);
   }
 
   function openLightbox(items, startIndex, openerEl) {
@@ -1130,7 +2225,7 @@
 
     state.lightbox.isOpen = true;
     state.lightbox.items = items;
-    state.lightbox.index = Math.max(0, Math.min(startIndex, items.length - 1));
+    state.lightbox.index = Math.max(0, Math.min(startIndex || 0, items.length - 1));
     state.lightbox.openerEl = openerEl || null;
 
     buildLightboxThumbs();
@@ -1139,7 +2234,13 @@
     dom.lightboxModal.classList.add("is-open");
     dom.lightboxModal.setAttribute("aria-hidden", "false");
     document.body.classList.add("modal-open");
-    dom.lightboxClose.focus();
+    updateFabVisibility();
+
+    if (dom.lightboxPanel) {
+      dom.lightboxPanel.focus();
+    } else {
+      dom.lightboxClose.focus();
+    }
   }
 
   function closeLightbox() {
@@ -1152,6 +2253,7 @@
     if (!state.theater.isOpen) {
       document.body.classList.remove("modal-open");
     }
+    updateFabVisibility();
 
     if (state.lightbox.openerEl && document.contains(state.lightbox.openerEl)) {
       state.lightbox.openerEl.focus();
@@ -1167,28 +2269,64 @@
   }
 
   /* ------------------------------------------------------------------------
+     Scroll UI Helpers (Sticky Bar Shadow & Floating Back-to-Top)
+     ------------------------------------------------------------------------ */
+  function updateFabVisibility() {
+    if (!dom.fabBackTop) return;
+    const modalOpen = state.theater.isOpen || state.lightbox.isOpen;
+    const shouldShow = !modalOpen && window.scrollY > 500;
+    dom.fabBackTop.hidden = false;
+    dom.fabBackTop.classList.toggle("is-visible", shouldShow);
+  }
+
+  /* ------------------------------------------------------------------------
      Event Wiring
      ------------------------------------------------------------------------ */
   function bindEvents() {
-    // Suite Filter Delegation
-    dom.suiteFilters.addEventListener("click", function (e) {
-      const btn = e.target.closest("[data-suite-filter]");
+    // Hero CTAs
+    if (dom.btnHeroCinema) {
+      dom.btnHeroCinema.addEventListener("click", function () {
+        if (!state.data || state.data.videos.length === 0) return;
+        openTheater(state.data.videos, 0, dom.btnHeroCinema, {
+          contextLabel: "全部 " + state.data.videos.length + " 段任务连播",
+          forcePlayMode: "auto"
+        });
+      });
+    }
+
+    if (dom.btnHeroFeatured) {
+      dom.btnHeroFeatured.addEventListener("click", function () {
+        switchToFeaturedSuite(null);
+      });
+    }
+
+    // Domain Filter Pills Delegation
+    dom.domainFilters.addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-domain-filter]");
       if (!btn) return;
-      const nextId = btn.getAttribute("data-suite-filter");
-      if (!nextId || nextId === state.activeSuiteId) return;
+      const nextDomain = btn.getAttribute("data-domain-filter");
+      if (!nextDomain) return;
 
-      state.activeSuiteId = nextId;
-      renderSuiteFilters();
-      renderShowcase();
+      const domainObj = state.data && state.data.domainById[nextDomain];
+      const isFeaturedPill =
+        nextDomain === "featured" || Boolean(domainObj && domainObj.isFeaturedFilter);
 
-      // If scrolled below the sticky bar, smoothly bring main content top into view
-      const barRect = dom.controlBar.getBoundingClientRect();
-      if (barRect.top <= 1 && window.scrollY > dom.controlBar.offsetTop) {
-        window.scrollTo({ top: Math.max(0, dom.controlBar.offsetTop - 4), behavior: "smooth" });
+      if (state.viewMode === "featured") {
+        if (isFeaturedPill) return;
+        // Leaving featured view when clicking another domain pill restores browse mode cleanly
+        state.viewMode = state.lastBrowseViewMode || "grid";
+        syncViewModeUI();
+      } else if (nextDomain === state.activeDomain) {
+        return;
       }
+
+      state.activeDomain = nextDomain;
+      renderDomainFilters();
+      renderShowcase();
+      scrollToControlBarIfStuck();
     });
 
-    // View Mode Switch
+    // 3-Mode View Switch
     dom.viewModeSwitch.addEventListener("click", function (e) {
       const btn = e.target.closest("[data-view]");
       if (!btn) return;
@@ -1196,66 +2334,156 @@
       if (!nextMode || nextMode === state.viewMode) return;
 
       state.viewMode = nextMode;
-      dom.viewModeSwitch.querySelectorAll("[data-view]").forEach(function (b) {
-        const active = b.getAttribute("data-view") === nextMode;
-        b.classList.toggle("is-active", active);
-        b.setAttribute("aria-selected", active ? "true" : "false");
-      });
-
+      if (nextMode === "grid" || nextMode === "modules") {
+        state.lastBrowseViewMode = nextMode;
+      }
+      syncViewModeUI();
+      renderDomainFilters();
       renderShowcase();
+      scrollToControlBarIfStuck();
     });
 
-    // Wall Column Count Toggle
-    dom.wallColsGroup.addEventListener("click", function (e) {
+    // Instant Search Input (with IME composition support)
+    let searchTimer = null;
+    function commitSearch() {
+      const nextVal = dom.searchInput.value;
+      if (nextVal === state.searchQuery && state.viewMode !== "featured") {
+        syncSearchUI();
+        return;
+      }
+      state.searchQuery = nextVal;
+      syncSearchUI();
+
+      if (state.viewMode === "featured" && nextVal.trim()) {
+        state.viewMode = state.lastBrowseViewMode || "grid";
+        syncViewModeUI();
+        renderDomainFilters();
+      }
+
+      renderShowcase();
+    }
+
+    dom.searchInput.addEventListener("compositionstart", function () {
+      state.isComposing = true;
+    });
+
+    dom.searchInput.addEventListener("compositionend", function () {
+      state.isComposing = false;
+      window.clearTimeout(searchTimer);
+      commitSearch();
+    });
+
+    dom.searchInput.addEventListener("input", function () {
+      syncSearchUI();
+      if (state.isComposing) return;
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(commitSearch, 45);
+    });
+
+    dom.searchClear.addEventListener("click", function () {
+      window.clearTimeout(searchTimer);
+      dom.searchInput.value = "";
+      state.searchQuery = "";
+      syncSearchUI();
+      renderShowcase();
+      dom.searchInput.focus();
+    });
+
+    // Status Segmented Pills
+    dom.statusFilters.addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-status]");
+      if (!btn) return;
+      const nextStatus = btn.getAttribute("data-status");
+      if (!nextStatus) return;
+
+      if (state.viewMode === "featured") {
+        state.viewMode = state.lastBrowseViewMode || "grid";
+        syncViewModeUI();
+        renderDomainFilters();
+      } else if (nextStatus === state.activeStatus) {
+        return;
+      }
+
+      state.activeStatus = nextStatus;
+      syncStatusUI();
+      renderShowcase();
+      scrollToControlBarIfStuck();
+    });
+
+    // Grid Density Toggle (3列 / 4列)
+    dom.gridColsGroup.addEventListener("click", function (e) {
       const btn = e.target.closest("[data-cols]");
       if (!btn) return;
       const cols = Number(btn.getAttribute("data-cols"));
-      if (!cols || cols === state.wallCols) return;
+      if ((cols !== 3 && cols !== 4) || cols === state.gridCols) return;
 
-      state.wallCols = cols;
-      dom.wallColsGroup.querySelectorAll("[data-cols]").forEach(function (b) {
+      state.gridCols = cols;
+      dom.gridColsGroup.querySelectorAll("[data-cols]").forEach(function (b) {
         const active = Number(b.getAttribute("data-cols")) === cols;
         b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", active ? "true" : "false");
       });
 
-      const grid = dom.showcaseRoot.querySelector(".video-wall-grid");
-      if (grid) {
-        grid.setAttribute("data-cols", String(cols));
+      const grid = dom.showcaseRoot.querySelector(".showcase-grid");
+      if (grid) grid.setAttribute("data-cols", String(cols));
+    });
+
+    // Toolbar Launch Cinema with Currently Filtered Playlist
+    dom.btnCinemaFiltered.addEventListener("click", function () {
+      if (!state.data) return;
+      const playlist =
+        state.viewMode === "featured" ? getFeaturedVideos() : getFilteredVideos();
+      if (playlist.length === 0) return;
+      openTheater(playlist, 0, dom.btnCinemaFiltered, {
+        contextLabel: buildFilterContextLabel(),
+        forcePlayMode: "auto"
+      });
+    });
+
+    // Theater Queue Click Delegation
+    dom.theaterQueueList.addEventListener("click", function (e) {
+      const item = e.target.closest("[data-queue-index]");
+      if (!item) return;
+      const idx = Number(item.getAttribute("data-queue-index"));
+      if (!Number.isFinite(idx) || idx < 0 || idx >= state.theater.items.length) return;
+      if (idx === state.theater.index) {
+        if (dom.theaterVideo.paused) {
+          dom.theaterVideo.play().catch(function () {});
+        }
+        return;
       }
+      state.theater.index = idx;
+      renderTheaterSlide();
     });
 
-    // Global Play / Pause
-    dom.btnPlayAll.addEventListener("click", function () {
-      playVideosInScope(dom.showcaseRoot);
-    });
-
-    dom.btnPauseAll.addEventListener("click", function () {
-      pauseVideosInScope(dom.showcaseRoot);
-    });
-
-    // Global & Theater Speed Controls
-    function handleSpeedClick(e) {
+    // Theater Speed & Playback Mode Controls
+    dom.theaterSpeedGroup.addEventListener("click", function (e) {
       const btn = e.target.closest("[data-speed]");
       if (!btn) return;
       setPlaybackRate(btn.getAttribute("data-speed"));
-    }
-    dom.globalSpeedGroup.addEventListener("click", handleSpeedClick);
-    dom.theaterSpeedGroup.addEventListener("click", handleSpeedClick);
-
-    // Global & Theater Loop Toggles
-    dom.btnLoopToggle.addEventListener("click", function () {
-      setLoopEnabled(!state.loop);
-    });
-    dom.theaterLoopToggle.addEventListener("click", function () {
-      setLoopEnabled(!state.loop);
     });
 
-    // Theater Video Sync
+    dom.theaterPlaymodeGroup.addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-playmode]");
+      if (!btn) return;
+      setCinemaPlayMode(btn.getAttribute("data-playmode"), true);
+    });
+
+    // Theater Video Sync & Auto-Advance on Ended
     dom.theaterVideo.addEventListener("loadedmetadata", function () {
-      applyVideoSettings(dom.theaterVideo);
+      applyVideoPlaybackRate(dom.theaterVideo);
     });
     dom.theaterVideo.addEventListener("play", function () {
-      applyVideoSettings(dom.theaterVideo);
+      applyVideoPlaybackRate(dom.theaterVideo);
+    });
+    dom.theaterVideo.addEventListener("ended", function () {
+      if (
+        state.theater.isOpen &&
+        state.cinemaPlayMode === "auto" &&
+        state.theater.items.length > 1
+      ) {
+        stepTheater(1);
+      }
     });
 
     // Modal Buttons & Backdrop Close
@@ -1287,8 +2515,41 @@
       if (closeTarget === "lightbox") closeLightbox();
     });
 
+    // Floating Back-to-Top
+    if (dom.fabBackTop) {
+      dom.fabBackTop.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
     // Keyboard Shortcuts
     document.addEventListener("keydown", function (e) {
+      const activeEl = document.activeElement;
+      const tagName = activeEl && activeEl.tagName ? activeEl.tagName.toUpperCase() : "";
+      const isTextInput =
+        tagName === "INPUT" ||
+        tagName === "TEXTAREA" ||
+        tagName === "SELECT" ||
+        Boolean(activeEl && activeEl.isContentEditable);
+
+      // `/` focuses search input when outside inputs and modals
+      if (
+        e.key === "/" &&
+        !isTextInput &&
+        !state.theater.isOpen &&
+        !state.lightbox.isOpen &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey
+      ) {
+        e.preventDefault();
+        if (dom.searchInput) {
+          dom.searchInput.focus();
+          dom.searchInput.select();
+        }
+        return;
+      }
+
       if (e.key === "Escape") {
         if (state.lightbox.isOpen) {
           e.preventDefault();
@@ -1296,33 +2557,57 @@
         } else if (state.theater.isOpen) {
           e.preventDefault();
           closeTheater();
+        } else if (activeEl === dom.searchInput) {
+          if (dom.searchInput.value) {
+            dom.searchInput.value = "";
+            state.searchQuery = "";
+            syncSearchUI();
+            renderShowcase();
+          } else {
+            dom.searchInput.blur();
+          }
         }
         return;
       }
 
-      if (e.key === "ArrowLeft") {
-        if (state.lightbox.isOpen) {
+      if (state.lightbox.isOpen) {
+        if (e.key === "ArrowLeft") {
           e.preventDefault();
           stepLightbox(-1);
-        } else if (state.theater.isOpen) {
+        } else if (e.key === "ArrowRight") {
           e.preventDefault();
-          stepTheater(-1);
+          stepLightbox(1);
         }
         return;
       }
 
-      if (e.key === "ArrowRight") {
-        if (state.lightbox.isOpen) {
+      if (state.theater.isOpen) {
+        if (e.key === "ArrowLeft") {
           e.preventDefault();
-          stepLightbox(1);
-        } else if (state.theater.isOpen) {
+          stepTheater(-1);
+        } else if (e.key === "ArrowRight") {
           e.preventDefault();
           stepTheater(1);
+        } else if (e.key === " " || e.code === "Space") {
+          if (
+            isTextInput ||
+            tagName === "BUTTON" ||
+            tagName === "A" ||
+            activeEl === dom.theaterVideo
+          ) {
+            return;
+          }
+          e.preventDefault();
+          if (dom.theaterVideo.paused) {
+            dom.theaterVideo.play().catch(function () {});
+          } else {
+            dom.theaterVideo.pause();
+          }
         }
       }
     });
 
-    // Sticky Bar Elevation on Scroll
+    // Passive Scroll Handler for Sticky Bar Elevation & Back-to-Top FAB
     let ticking = false;
     window.addEventListener(
       "scroll",
@@ -1330,8 +2615,11 @@
         if (ticking) return;
         ticking = true;
         window.requestAnimationFrame(function () {
-          const rect = dom.controlBar.getBoundingClientRect();
-          dom.controlBar.classList.toggle("is-stuck", rect.top <= 1 && window.scrollY > 24);
+          if (dom.controlBar) {
+            const rect = dom.controlBar.getBoundingClientRect();
+            dom.controlBar.classList.toggle("is-stuck", rect.top <= 1 && window.scrollY > 24);
+          }
+          updateFabVisibility();
           ticking = false;
         });
       },
@@ -1351,10 +2639,14 @@
       return;
     }
 
-    state.data = window.SHOWCASE_DATA;
+    state.data = normalizeShowcaseData(window.SHOWCASE_DATA);
     renderHero();
-    renderSuiteFilters();
+    syncViewModeUI();
+    syncStatusUI();
+    syncSearchUI();
+    renderDomainFilters();
     renderShowcase();
+    updateFabVisibility();
   }
 
   if (document.readyState === "loading") {
