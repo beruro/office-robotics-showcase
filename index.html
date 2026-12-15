@@ -1,68 +1,89 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="color-scheme" content="light">
-  <meta name="description" content="Office Robotics MuJoCo Simulation Showcase — 72 verified manipulation rollouts across 28 task modules with 1:1 Real-to-Sim asset fidelity.">
-  <title>Office Robotics · MuJoCo 仿真演示展厅</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314181F'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%2310B981' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23F7F6F2'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Office Robotics MuJoCo 3.9.0 Bimanual Manipulation Showcase — 72 verified contact-physics rollouts across 28 task modules and 4 flagship 1:1 Real-to-Sim suites.">
+  <title>Office Robotics · 双臂具身操作仿真展厅</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("or_showcase_theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (_e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0F17'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%232DD4BF' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='2.8' fill='%23F8FAFC'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
   <div class="page-shell">
-    <!-- Hero Header & KPI Strip -->
-    <header class="hero" id="top">
-      <div class="container hero__inner">
-        <div class="hero__eyebrow-row">
-          <span class="eyebrow-pill">
-            <span class="status-dot" aria-hidden="true"></span>
-            <span>MUJOCO SIMULATION SHOWCASE · 1:1 REAL-TO-SIM</span>
-          </span>
-          <span class="eyebrow-meta" id="hero-meta-note">离线直开 · 零外链依赖</span>
+    <!-- Compact Precision Top Masthead (Replaces bulky 4-box KPI wall) -->
+    <header class="masthead" id="top">
+      <div class="container masthead__inner">
+        <div class="masthead__brand">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="brand-mark__ring"></span>
+            <span class="brand-mark__core"></span>
+          </div>
+          <div class="brand-copy">
+            <div class="brand-title-row">
+              <h1 class="hero__title" id="hero-title">Office Robotics · 双臂具身操作仿真展厅</h1>
+              <span class="engine-pill">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>MuJoCo 3.9 · 50 Hz</span>
+              </span>
+            </div>
+            <p class="hero__subtitle" id="hero-subtitle">汇聚 72 段实渲演示与 28 组任务模块，涵盖办公工位、茶水厨房、机房硬件、打印会议与通用双臂操作</p>
+          </div>
         </div>
 
-        <div class="hero__head">
-          <div class="hero__copy">
-            <h1 class="hero__title" id="hero-title">Office Robotics 仿真成果展厅</h1>
-            <p class="hero__subtitle" id="hero-subtitle">正在加载任务模块与仿真演示视频...</p>
-          </div>
+        <div class="masthead__right">
+          <div class="telemetry-strip" id="kpi-grid" aria-label="核心评测指标"></div>
 
-          <div class="hero__actions">
+          <div class="masthead__actions">
+            <button type="button" class="icon-btn" id="btn-theme-toggle" aria-label="切换明暗主题" title="切换暗色放映室 / 浅色画廊主题">
+              <svg class="icon icon--sun" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M8 1.5v1.7M8 12.8v1.7M1.5 8h1.7M12.8 8h1.7M3.4 3.4l1.2 1.2M11.4 11.4l1.2 1.2M12.6 3.4l-1.2 1.2M4.6 11.4l-1.2 1.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <svg class="icon icon--moon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M13.2 9.9A5.6 5.6 0 0 1 6.1 2.8a5.6 5.6 0 1 0 7.1 7.1Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              </svg>
+            </button>
+
+            <button type="button" class="hero-btn hero-btn--ghost" id="btn-hero-featured">
+              <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 1.8 9.65 5.95 13.8 7.6 9.65 9.25 8 13.4 6.35 9.25 2.2 7.6 6.35 5.95 8 1.8Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+              </svg>
+              <span id="btn-hero-featured-label">4 组精选对照</span>
+            </button>
+
             <button type="button" class="hero-btn hero-btn--primary" id="btn-hero-cinema">
               <svg class="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                 <path d="M4.2 2.8a.75.75 0 0 1 1.14-.64l8 5.2a.75.75 0 0 1 0 1.28l-8 5.2A.75.75 0 0 1 4.2 13.2V2.8Z"/>
               </svg>
-              <span>影院连播全部视频</span>
-            </button>
-            <button type="button" class="hero-btn hero-btn--secondary" id="btn-hero-featured">
-              <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M8 1.8 9.65 5.95 13.8 7.6 9.65 9.25 8 13.4 6.35 9.25 2.2 7.6 6.35 5.95 8 1.8Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
-              </svg>
-              <span id="btn-hero-featured-label">查看 4 组精选对照</span>
+              <span>影院连播</span>
             </button>
           </div>
         </div>
-
-        <section class="kpi-grid" id="kpi-grid" aria-label="核心评测指标"></section>
       </div>
     </header>
 
-    <!-- Sticky Command Bar (2 Compact Rows) -->
+    <!-- Sticky Frosted Command Dock -->
     <nav class="control-bar-wrap" id="control-bar" aria-label="领域筛选、检索与视图控制栏">
       <div class="container control-bar">
-        <!-- Row 1: Domain Filter Pills + 3-Mode View Switch -->
+        <!-- Row 1: Frameless Sliding-Pill Domain Rail + 3-Mode View Switch -->
         <div class="control-row control-row--primary">
           <div class="filter-rail" id="domain-filters" role="tablist" aria-label="任务领域筛选"></div>
 
           <div class="view-switch" id="view-mode-switch" role="tablist" aria-label="展示模式切换">
-            <button
-              type="button"
-              class="view-switch__btn is-active"
-              data-view="grid"
-              role="tab"
-              aria-selected="true"
-            >
+            <button type="button" class="view-switch__btn is-active" data-view="grid" role="tab" aria-selected="true">
               <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <rect x="1.8" y="2" width="5.2" height="5" rx="1.1" stroke="currentColor" stroke-width="1.35"/>
                 <rect x="9" y="2" width="5.2" height="5" rx="1.1" stroke="currentColor" stroke-width="1.35"/>
@@ -71,27 +92,15 @@
               </svg>
               <span>视频网格</span>
             </button>
-            <button
-              type="button"
-              class="view-switch__btn"
-              data-view="modules"
-              role="tab"
-              aria-selected="false"
-            >
+            <button type="button" class="view-switch__btn" data-view="modules" role="tab" aria-selected="false">
               <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <rect x="1.8" y="2" width="12.4" height="3.2" rx="1" stroke="currentColor" stroke-width="1.35"/>
                 <rect x="1.8" y="6.8" width="12.4" height="3.2" rx="1" stroke="currentColor" stroke-width="1.35"/>
                 <rect x="1.8" y="11.6" width="8.5" height="2.6" rx="0.9" stroke="currentColor" stroke-width="1.35"/>
               </svg>
-              <span>按模块分组</span>
+              <span>按模块</span>
             </button>
-            <button
-              type="button"
-              class="view-switch__btn"
-              data-view="featured"
-              role="tab"
-              aria-selected="false"
-            >
+            <button type="button" class="view-switch__btn" data-view="featured" role="tab" aria-selected="false">
               <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <rect x="1.8" y="2.4" width="5.3" height="11.2" rx="1.1" stroke="currentColor" stroke-width="1.35"/>
                 <rect x="8.9" y="2.4" width="5.3" height="11.2" rx="1.1" stroke="currentColor" stroke-width="1.35"/>
@@ -101,7 +110,7 @@
           </div>
         </div>
 
-        <!-- Row 2: Instant Search + Status Segmented Pills + Result Count / Density / Cinema Launch -->
+        <!-- Row 2: Compact Spotlight Search + Minimal Status Tabs + Density & Filtered Play -->
         <div class="control-row control-row--secondary">
           <div class="search-box">
             <svg class="search-box__icon icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -112,19 +121,13 @@
               type="search"
               id="search-input"
               class="search-box__input"
-              placeholder="搜索 72 段：乌萨奇、倒油、锤子、空调、#31"
+              placeholder="搜索 72 段任务：锤子、倒油、防潮箱、乌萨奇、#30..."
               autocomplete="off"
               spellcheck="false"
               aria-label="搜索任务名称、摘要、模块、标签或 PR 编号"
             >
             <kbd class="search-box__kbd" id="search-kbd" aria-hidden="true">/</kbd>
-            <button
-              type="button"
-              class="search-box__clear"
-              id="search-clear"
-              aria-label="清空搜索关键词"
-              hidden
-            >
+            <button type="button" class="search-box__clear" id="search-clear" aria-label="清空搜索关键词" hidden>
               <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
               </svg>
@@ -150,7 +153,7 @@
           </div>
 
           <div class="toolbar-right">
-            <span class="result-pill" id="result-count-pill" aria-live="polite">就绪</span>
+            <span class="result-pill" id="result-count-pill" aria-live="polite">72 段</span>
 
             <div class="grid-cols-control" id="grid-cols-control" role="group" aria-label="网格列数">
               <div class="segmented" id="grid-cols-group">
@@ -163,26 +166,26 @@
               <svg class="icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
                 <path d="M4.2 2.8a.75.75 0 0 1 1.14-.64l8 5.2a.75.75 0 0 1 0 1.28l-8 5.2A.75.75 0 0 1 4.2 13.2V2.8Z"/>
               </svg>
-              <span>影院连播</span>
+              <span>连播当前</span>
             </button>
           </div>
         </div>
       </div>
     </nav>
 
-    <!-- Main Showcase Content -->
+    <!-- Main Showcase Content (Interactive Bento Showreel + Adaptive Video Grid / Modules / Editorial) -->
     <main class="main-content container" id="showcase-root"></main>
 
-    <!-- Footer -->
+    <!-- Minimal Footer -->
     <footer class="site-footer">
       <div class="container site-footer__inner">
         <div class="site-footer__left">
           <span class="site-footer__brand" id="footer-brand">Office Robotics Simulation Showcase</span>
           <span class="site-footer__sep" aria-hidden="true">·</span>
-          <span class="site-footer__note">快捷键：<kbd>/</kbd> 搜索 · 弹窗内 <kbd>←</kbd> <kbd>→</kbd> 切换，<kbd>Space</kbd> 播放/暂停，<kbd>Esc</kbd> 关闭</span>
+          <span class="site-footer__note" id="hero-meta-note">快捷键：<kbd>/</kbd> 搜索 · 悬停卡片即刻静音预览 · 弹窗内 <kbd>←</kbd> <kbd>→</kbd> 切换，<kbd>Space</kbd> 暂停，<kbd>Esc</kbd> 关闭</span>
         </div>
         <a href="#top" class="back-top-link">
-          <span>返回顶部</span>
+          <span>回到顶部</span>
           <svg class="icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path d="M8 12.5V3.5M4.2 7.2 8 3.4l3.8 3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -229,7 +232,6 @@
       </div>
 
       <div class="cinema-layout">
-        <!-- Left: Cinema Video Stage & Controls -->
         <div class="cinema-main">
           <div class="theater__stage">
             <button type="button" class="stage-nav stage-nav--prev" id="theater-prev" aria-label="上一个视频">
@@ -294,7 +296,6 @@
           </div>
         </div>
 
-        <!-- Right: Scrollable Playlist Queue Panel -->
         <aside class="cinema-queue" aria-label="当前播放队列">
           <div class="cinema-queue__header">
             <div class="cinema-queue__title-row">
@@ -361,7 +362,7 @@
     </div>
   </div>
 
-  <script src="data.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="data.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

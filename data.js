@@ -1,22 +1,22 @@
 window.SHOWCASE_DATA = {
   "title": "Office Robotics · 双臂具身操作仿真展厅",
-  "subtitle": "MuJoCo 物理闭环仿真 · 汇聚 72 段实渲演示与 28 组任务模块，涵盖办公工位、茶水厨房、机房硬件、打印会议与通用双臂操作",
+  "subtitle": "72 段物理闭环实渲 · 28 组任务模块 · 办公 / 茶水 / 机房 / 文印 / 双臂工具",
   "stats": [
     {
-      "label": "实渲演示视频",
+      "label": "实渲视频",
       "value": "72 段"
     },
     {
-      "label": "任务场景模块",
+      "label": "任务模块",
       "value": "28 组"
     },
     {
-      "label": "场景覆盖域",
+      "label": "覆盖领域",
       "value": "5 大类"
     },
     {
-      "label": "1:1 实拍对照",
-      "value": "4 组精选"
+      "label": "精选基准",
+      "value": "4 组"
     }
   ],
   "domains": [
@@ -315,11 +315,11 @@ window.SHOWCASE_DATA = {
         },
         {
           "label": "峰值甩腕 / 锤速",
-          "value": "3.89 rad/s · -0.99 m/s"
+          "value": "3.89 rad/s"
         },
         {
           "label": "三钉残余突出量",
-          "value": "0.00 / 0.00 / 0.00 mm"
+          "value": "三钉 0.00 mm"
         },
         {
           "label": "动态冲量行程占比",

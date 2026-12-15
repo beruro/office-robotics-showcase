@@ -2,6 +2,9 @@
   "use strict";
 
   const SVG_NS = "http://www.w3.org/2000/svg";
+  const THEME_STORAGE_KEY = "or_showcase_theme";
+  const HOVER_PREVIEW_DELAY_MS = 150;
+  const BENTO_HOVER_INTENT_MS = 110;
   const MAX_INLINE_VIDEOS = 4;
 
   const DEFAULT_DOMAINS = [
@@ -32,12 +35,15 @@
     lastBrowseViewMode: "grid",
     gridCols: 3,              // 3 | 4
     spotlightDismissed: false,
+    activeBentoSuiteId: null,
     collapsedModules: Object.create(null),
     playbackRate: 1,          // 0.5 | 1 | 1.5 | 2
     cinemaPlayMode: "loop",   // "loop" | "auto"
     userSetPlayMode: false,
     isComposing: false,
     inlineEntries: [],
+    pendingTimers: [],
+    gridCleanups: [],
     inlineObserver: null,
     theater: {
       isOpen: false,
@@ -61,6 +67,7 @@
     heroTitle: document.getElementById("hero-title"),
     heroSubtitle: document.getElementById("hero-subtitle"),
     heroMetaNote: document.getElementById("hero-meta-note"),
+    btnThemeToggle: document.getElementById("btn-theme-toggle"),
     btnHeroCinema: document.getElementById("btn-hero-cinema"),
     btnHeroFeatured: document.getElementById("btn-hero-featured"),
     btnHeroFeaturedLabel: document.getElementById("btn-hero-featured-label"),
@@ -157,19 +164,6 @@
     return createSvg(
       "0 0 16 16",
       [{ d: "M4.5 2.9a.7.7 0 0 1 1.07-.6l7.6 4.95a.7.7 0 0 1 0 1.2l-7.6 4.95a.7.7 0 0 1-1.07-.6V2.9Z", fill: "currentColor" }],
-      "icon"
-    );
-  }
-
-  function iconExpand() {
-    return createSvg(
-      "0 0 16 16",
-      [
-        { d: "M10 2.5h3.5V6", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" },
-        { d: "M13.5 2.5 9.2 6.8", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" },
-        { d: "M6 13.5H2.5V10", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round", "stroke-linejoin": "round" },
-        { d: "M2.5 13.5 6.8 9.2", stroke: "currentColor", "stroke-width": "1.5", "stroke-linecap": "round" }
-      ],
       "icon"
     );
   }
@@ -312,6 +306,37 @@
   }
 
   /* ------------------------------------------------------------------------
+     Theme Toggle (`#btn-theme-toggle`)
+     ------------------------------------------------------------------------ */
+  function getCurrentTheme() {
+    const attr = document.documentElement.getAttribute("data-theme");
+    return attr === "light" || attr === "dark" ? attr : "dark";
+  }
+
+  function applyTheme(nextTheme, persist) {
+    const theme = nextTheme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", theme);
+    if (dom.btnThemeToggle) {
+      dom.btnThemeToggle.setAttribute(
+        "aria-label",
+        theme === "dark" ? "切换为浅色画廊主题" : "切换为暗色放映室主题"
+      );
+    }
+    if (persist) {
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+      } catch (_err) {
+        // Ignore private browsing / file:// storage restrictions
+      }
+    }
+  }
+
+  function toggleTheme() {
+    const curr = getCurrentTheme();
+    applyTheme(curr === "dark" ? "light" : "dark", true);
+  }
+
+  /* ------------------------------------------------------------------------
      Formatting & Classification Helpers
      ------------------------------------------------------------------------ */
   function formatDuration(sec) {
@@ -348,6 +373,14 @@
     }
     const meta = STATUS_META[normalizeStatus(status)];
     return meta ? meta.label : "已合主干";
+  }
+
+  function configurePlaysInline(videoEl) {
+    videoEl.playsInline = true;
+    videoEl.setAttribute("playsinline", "");
+    videoEl.setAttribute("webkit-playsinline", "");
+    videoEl.setAttribute("x5-playsinline", "true");
+    videoEl.setAttribute("x5-video-player-type", "h5");
   }
 
   /* ------------------------------------------------------------------------
@@ -413,6 +446,9 @@
           slug: suite.slug || modId,
           tagline: suite.tagline || "",
           description: suite.description || "",
+          refLabelZh: suite.refLabelZh || "",
+          refLabelEn: suite.refLabelEn || "",
+          connectorLabel: suite.connectorLabel || "",
           refImage: suite.refImage || "",
           refCaption: suite.refCaption || "",
           heroImage: suite.heroImage || "",
@@ -446,6 +482,7 @@
     featuredSuites.forEach(function (fs) {
       if (!fs) return;
       if (fs.slug) featuredSuiteBySlug[fs.slug] = fs;
+      if (fs.moduleId) featuredSuiteBySlug[fs.moduleId] = fs;
       if (fs.id) featuredSuiteById[fs.id] = fs;
     });
 
@@ -460,9 +497,12 @@
       const featured = Boolean(v.featured || (mod && mod.featured));
       const badges = Array.isArray(v.badges) ? v.badges.filter(Boolean) : [];
       const tags = Array.isArray(v.tags) ? v.tags.filter(Boolean) : [];
-      const rawGallery = Array.isArray(v.gallery) && v.gallery.length > 0
-        ? v.gallery
-        : (mod && Array.isArray(mod.gallery) ? mod.gallery : []);
+      const rawGallery =
+        Array.isArray(v.gallery) && v.gallery.length > 0
+          ? v.gallery
+          : mod && Array.isArray(mod.gallery)
+          ? mod.gallery
+          : [];
       const gallery = rawGallery.filter(function (g) {
         return g && g.src;
       });
@@ -513,7 +553,7 @@
     });
 
     return {
-      title: raw.title || "Office Robotics · MuJoCo 仿真成果展厅",
+      title: raw.title || "Office Robotics · 双臂具身操作仿真展厅",
       subtitle: raw.subtitle || "",
       stats: Array.isArray(raw.stats) ? raw.stats : [],
       domains: domains,
@@ -687,8 +727,19 @@
   }
 
   /* ------------------------------------------------------------------------
-     Inline Video Management (Max 4 Concurrent + IntersectionObserver Pause)
+     Inline Video, Hover Preview & Bento Lifecycle + Proximity Spotlight
      ------------------------------------------------------------------------ */
+  function registerTimer(timerId) {
+    if (timerId) state.pendingTimers.push(timerId);
+    return timerId;
+  }
+
+  function clearPendingTimers() {
+    while (state.pendingTimers.length > 0) {
+      window.clearTimeout(state.pendingTimers.pop());
+    }
+  }
+
   function ensureInlineObserver() {
     if (state.inlineObserver || typeof window.IntersectionObserver !== "function") {
       return state.inlineObserver;
@@ -696,10 +747,32 @@
     state.inlineObserver = new window.IntersectionObserver(
       function (entries) {
         entries.forEach(function (entry) {
+          const vid = entry.target;
+          if (!vid) return;
+
+          const tracked = state.inlineEntries.find(function (item) {
+            return item && item.videoEl === vid;
+          });
+
           if (!entry.isIntersecting) {
-            const vid = entry.target;
-            if (vid && typeof vid.pause === "function" && !vid.paused) {
+            if (tracked && tracked.kind === "hover" && typeof tracked.restore === "function") {
+              tracked.restore();
+              return;
+            }
+            if (typeof vid.pause === "function" && !vid.paused) {
               vid.pause();
+            }
+          } else if (
+            tracked &&
+            tracked.autoResume &&
+            !state.theater.isOpen &&
+            !state.lightbox.isOpen &&
+            vid.paused &&
+            vid.getAttribute("src")
+          ) {
+            const p = vid.play();
+            if (p && typeof p.catch === "function") {
+              p.catch(function () {});
             }
           }
         });
@@ -709,7 +782,18 @@
     return state.inlineObserver;
   }
 
+  function teardownHoverEntries() {
+    const copy = state.inlineEntries.slice();
+    copy.forEach(function (item) {
+      if (item && item.kind === "hover" && typeof item.restore === "function") {
+        item.restore();
+      }
+    });
+  }
+
   function pauseAllInlineVideos() {
+    clearPendingTimers();
+    teardownHoverEntries();
     state.inlineEntries.forEach(function (item) {
       if (item && item.videoEl && !item.videoEl.paused) {
         item.videoEl.pause();
@@ -717,7 +801,29 @@
     });
   }
 
+  function resumeAmbientInlineVideosIfVisible() {
+    if (state.theater.isOpen || state.lightbox.isOpen) return;
+    state.inlineEntries.forEach(function (item) {
+      if (!item || !item.autoResume || !item.videoEl || !item.videoEl.isConnected) return;
+      const rect = item.videoEl.getBoundingClientRect();
+      const inView = rect.bottom > 40 && rect.top < window.innerHeight - 40;
+      if (inView && item.videoEl.paused && item.videoEl.getAttribute("src")) {
+        const p = item.videoEl.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(function () {});
+        }
+      }
+    });
+  }
+
   function cleanupAllInlineVideos() {
+    clearPendingTimers();
+
+    while (state.gridCleanups.length > 0) {
+      const fn = state.gridCleanups.pop();
+      if (typeof fn === "function") fn();
+    }
+
     const copy = state.inlineEntries.slice();
     copy.forEach(function (item) {
       if (item && typeof item.restore === "function") {
@@ -725,6 +831,24 @@
       }
     });
     state.inlineEntries = [];
+  }
+
+  function releaseVideoDecoder(videoEl) {
+    if (!videoEl) return;
+    if (state.inlineObserver) {
+      try {
+        state.inlineObserver.unobserve(videoEl);
+      } catch (_e) {
+        // Ignore
+      }
+    }
+    try {
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.load();
+    } catch (_e) {
+      // Ignore
+    }
   }
 
   function applyVideoPlaybackRate(videoEl) {
@@ -737,8 +861,86 @@
     }
   }
 
+  /* Linear 1.5px Proximity Cross-Card Spotlight (`--mx`, `--my`) */
+  function attachGridProximitySpotlight(gridEl) {
+    if (!gridEl) return;
+    let rafId = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+
+    function updateCards() {
+      rafId = 0;
+      if (!gridEl.isConnected) return;
+      const cards = gridEl.querySelectorAll(".video-card");
+      if (!cards.length) return;
+
+      const winH = window.innerHeight || 900;
+      const writes = [];
+
+      // Batch all DOM measurements before writing CSS custom properties (zero layout thrash)
+      for (let i = 0; i < cards.length; i += 1) {
+        const card = cards[i];
+        const rect = card.getBoundingClientRect();
+        if (rect.bottom < -260 || rect.top > winH + 260) continue;
+        if (
+          pointerX < rect.left - 320 ||
+          pointerX > rect.right + 320 ||
+          pointerY < rect.top - 320 ||
+          pointerY > rect.bottom + 320
+        ) {
+          writes.push({ card: card, mx: "-999px", my: "-999px" });
+        } else {
+          writes.push({
+            card: card,
+            mx: Math.round(pointerX - rect.left) + "px",
+            my: Math.round(pointerY - rect.top) + "px"
+          });
+        }
+      }
+
+      for (let j = 0; j < writes.length; j += 1) {
+        const w = writes[j];
+        w.card.style.setProperty("--mx", w.mx);
+        w.card.style.setProperty("--my", w.my);
+      }
+    }
+
+    function onPointerMove(e) {
+      if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateCards);
+      }
+    }
+
+    function onPointerLeave() {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      const cards = gridEl.querySelectorAll(".video-card");
+      for (let i = 0; i < cards.length; i += 1) {
+        cards[i].style.setProperty("--mx", "-999px");
+        cards[i].style.setProperty("--my", "-999px");
+      }
+    }
+
+    gridEl.addEventListener("pointermove", onPointerMove, { passive: true });
+    gridEl.addEventListener("pointerleave", onPointerLeave, { passive: true });
+
+    state.gridCleanups.push(function () {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      gridEl.removeEventListener("pointermove", onPointerMove);
+      gridEl.removeEventListener("pointerleave", onPointerLeave);
+    });
+  }
+
   /* ------------------------------------------------------------------------
-     Hero & Sticky Command Bar Rendering
+     Masthead & Sticky Command Dock Rendering
      ------------------------------------------------------------------------ */
   function renderHero() {
     const data = state.data;
@@ -748,20 +950,17 @@
 
     if (data.title) {
       document.title = data.title;
-      dom.heroTitle.textContent = data.title;
-      dom.footerBrand.textContent = data.title;
+      if (dom.heroTitle) dom.heroTitle.textContent = data.title;
+      if (dom.footerBrand) dom.footerBrand.textContent = data.title;
     }
-    if (data.subtitle) {
+    if (data.subtitle && dom.heroSubtitle) {
       dom.heroSubtitle.textContent = data.subtitle;
     }
 
-    if (dom.heroMetaNote) {
-      dom.heroMetaNote.textContent =
-        totalModules + " 个任务模块 · " + totalVideos + " 段仿真视频 · 离线直开";
-    }
+    // Keep #hero-meta-note in the footer intact (preserves keyboard shortcut <kbd> hints)
 
     if (dom.btnHeroFeaturedLabel) {
-      dom.btnHeroFeaturedLabel.textContent = "查看 " + featuredCount + " 组实拍对照";
+      dom.btnHeroFeaturedLabel.textContent = featuredCount + " 组精选对照";
     }
     if (dom.btnHeroFeatured) {
       dom.btnHeroFeatured.hidden = featuredCount === 0;
@@ -772,7 +971,7 @@
 
     if (dom.searchInput) {
       dom.searchInput.placeholder =
-        "搜索 " + totalVideos + " 段：乌萨奇、倒油、锤子、空调、#31";
+        "搜索 " + totalVideos + " 段任务：锤子、倒油、防潮箱、乌萨奇、#30...";
     }
 
     clearNode(dom.kpiGrid);
@@ -780,18 +979,18 @@
       data.stats.length > 0
         ? data.stats
         : [
-            { label: "任务模块", value: totalModules + " 套" },
-            { label: "演示视频", value: totalVideos + " 段" },
-            { label: "实拍对照", value: featuredCount + " 组" },
+            { label: "实渲演示视频", value: totalVideos + " 段" },
+            { label: "任务场景模块", value: totalModules + " 组" },
+            { label: "1:1 实拍对照", value: featuredCount + " 组精选" },
             { label: "离线直开", value: "零依赖" }
           ];
 
     stats.forEach(function (stat) {
       if (!stat) return;
-      const card = el("div", "kpi-card");
-      card.appendChild(el("div", "kpi-card__value", stat.value || "—"));
-      card.appendChild(el("div", "kpi-card__label", stat.label || ""));
-      dom.kpiGrid.appendChild(card);
+      const chip = el("div", "telemetry-chip");
+      chip.appendChild(el("span", "telemetry-chip__val", stat.value || "—"));
+      chip.appendChild(el("span", "telemetry-chip__lbl", stat.label || ""));
+      dom.kpiGrid.appendChild(chip);
     });
   }
 
@@ -803,7 +1002,6 @@
       if (!d || !d.id) return;
       const isFeatured = Boolean(d.isFeaturedFilter || d.id === "featured");
       const count = getDomainCount(d);
-      // Skip empty non-all domains only if truly 0 in fallback mode; keep all standard v2 domains
       if (d.id !== "all" && count === 0 && state.data.videos.length < 15) return;
 
       const isActive =
@@ -873,13 +1071,15 @@
       state.activeStatus !== "all" ||
       state.searchQuery.trim().length > 0;
 
-    dom.resultCountPill.textContent = "显示 " + filteredCount + " / " + total + " 段";
+    dom.resultCountPill.textContent = isFiltered
+      ? "显示 " + filteredCount + " / " + total + " 段"
+      : total + " 段";
     dom.resultCountPill.classList.toggle("is-filtered", isFiltered);
     dom.btnCinemaFiltered.disabled = filteredCount === 0;
   }
 
   /* ------------------------------------------------------------------------
-     Poster-First Lazy Video Card Builder (Zero <video> on Initial Render!)
+     Zero-Collision Video Cards + 150ms Hover-to-Preview + Adaptive Spotlight
      ------------------------------------------------------------------------ */
   function createBadgeElement(text, dark) {
     const verified = isVerifiedText(text);
@@ -893,64 +1093,46 @@
   }
 
   function createVideoCard(video, options) {
-    const playlist = options.playlist;
-    const playlistIndex = options.playlistIndex;
-    const contextLabel = options.contextLabel || "";
-    const hideModuleEyebrow = Boolean(options.hideModuleEyebrow);
+    const opts = options || {};
+    const playlist = opts.playlist || [video];
+    const playlistIndex = opts.playlistIndex || 0;
+    const contextLabel = opts.contextLabel || "";
+    const hideModuleEyebrow = Boolean(opts.hideModuleEyebrow);
+    const isSingleSpotlight = Boolean(opts.isSingleSpotlight);
+    const status = normalizeStatus(video.status);
 
-    const card = el("article", "video-card");
+    const card = el(
+      "article",
+      "video-card" + (isSingleSpotlight ? " video-card--spotlight" : "")
+    );
 
-    // 1. Poster-First Media Stage
-    const stage = el("div", "video-stage");
+    // 1. Clean Zero-Collision Stage (no top-left status/code HUD collision!)
+    const stage = el("div", "video-card__stage");
 
     const posterImg = document.createElement("img");
-    posterImg.className = "video-stage__poster";
+    posterImg.className = "video-card__poster";
     posterImg.src = video.poster || "";
     posterImg.alt = video.title || video.moduleName || "仿真视频缩略图";
-    posterImg.loading = "lazy";
+    posterImg.loading = isSingleSpotlight ? "eager" : "lazy";
     posterImg.decoding = "async";
     stage.appendChild(posterImg);
 
-    // Top Overlay Bar
-    const topBar = el("div", "video-stage__top");
-    const leftGroup = el("div", "video-stage__left");
+    const hoverPlay = el("span", "stage-hover-play");
+    hoverPlay.setAttribute("aria-hidden", "true");
+    hoverPlay.appendChild(iconPlay());
+    stage.appendChild(hoverPlay);
 
-    const statusPill = el(
-      "span",
-      "stage-pill stage-pill--status stage-pill--status-" + video.status
-    );
-    statusPill.appendChild(el("span", "stage-pill__dot"));
-    statusPill.appendChild(document.createTextNode(video.prLabel));
-    leftGroup.appendChild(statusPill);
-
-    if (video.code) {
-      leftGroup.appendChild(el("span", "stage-pill stage-pill--code", video.code));
-    }
-
-    const rightGroup = el("div", "video-stage__right");
     const durText = formatDuration(video.durationSec);
-    const durPill = durText ? el("span", "stage-pill stage-pill--meta", durText) : null;
-    if (durPill) {
-      rightGroup.appendChild(durPill);
+    if (durText) {
+      stage.appendChild(el("span", "stage-duration", durText));
     }
 
-    topBar.appendChild(leftGroup);
-    topBar.appendChild(rightGroup);
-    stage.appendChild(topBar);
-
-    // Center Frosted Play Badge (Poster State)
-    const playCircle = el("div", "video-stage__play");
-    playCircle.setAttribute("aria-hidden", "true");
-    playCircle.appendChild(iconPlay());
-    stage.appendChild(playCircle);
-
-    // Bottom-Right Quick Inline Preview Toggle
-    const inlineBtn = el("button", "inline-play-btn");
-    inlineBtn.type = "button";
-    inlineBtn.setAttribute("aria-label", "页内静音试播：" + video.title);
-    inlineBtn.appendChild(iconPlay());
-    inlineBtn.appendChild(el("span", "", "页内试播"));
-    stage.appendChild(inlineBtn);
+    const scrub = el("div", "stage-scrub");
+    const scrubFill = el("span", "stage-scrub__fill");
+    scrubFill.style.transformOrigin = "left center";
+    scrubFill.style.transform = "scaleX(0)";
+    scrub.appendChild(scrubFill);
+    stage.appendChild(scrub);
 
     function openCardInCinema(opener) {
       openTheater(playlist, playlistIndex, opener || stage, {
@@ -958,138 +1140,215 @@
       });
     }
 
-    function activateInlinePlayer() {
-      if (card.classList.contains("is-inline-active") || !video.src) return;
+    if (isSingleSpotlight && video.src) {
+      // Adaptive Single-Result Spotlight: Auto-mount live looping inline <video>
+      const spotVideo = document.createElement("video");
+      spotVideo.className = "video-card__preview";
+      spotVideo.controls = true;
+      spotVideo.muted = true;
+      spotVideo.defaultMuted = true;
+      spotVideo.setAttribute("muted", "");
+      spotVideo.loop = true;
+      spotVideo.autoplay = true;
+      spotVideo.setAttribute("autoplay", "");
+      configurePlaysInline(spotVideo);
+      spotVideo.preload = "auto";
+      if (video.poster) spotVideo.poster = video.poster;
+      spotVideo.src = video.src;
+      applyVideoPlaybackRate(spotVideo);
 
-      // Enforce hard cap of MAX_INLINE_VIDEOS concurrent inline <video> elements
-      while (state.inlineEntries.length >= MAX_INLINE_VIDEOS) {
-        const oldest = state.inlineEntries[0];
-        if (oldest && typeof oldest.restore === "function") {
-          oldest.restore();
-        } else {
-          state.inlineEntries.shift();
-        }
-      }
-
-      const videoEl = document.createElement("video");
-      videoEl.className = "video-stage__video";
-      videoEl.controls = true;
-      videoEl.playsInline = true;
-      videoEl.setAttribute("playsinline", "");
-      videoEl.setAttribute("webkit-playsinline", "");
-      videoEl.setAttribute("x5-playsinline", "true");
-      videoEl.setAttribute("x5-video-player-type", "h5");
-      videoEl.muted = true;
-      videoEl.setAttribute("muted", "");
-      videoEl.loop = true;
-      videoEl.preload = "auto";
-      if (video.poster) videoEl.poster = video.poster;
-      videoEl.src = video.src;
-      applyVideoPlaybackRate(videoEl);
-
-      videoEl.addEventListener("loadedmetadata", function () {
-        applyVideoPlaybackRate(videoEl);
+      spotVideo.addEventListener("loadedmetadata", function () {
+        applyVideoPlaybackRate(spotVideo);
+      });
+      spotVideo.addEventListener("loadeddata", function () {
+        card.classList.add("is-previewing");
+      });
+      spotVideo.addEventListener("playing", function () {
+        card.classList.add("is-previewing");
+      });
+      spotVideo.addEventListener("timeupdate", function () {
+        const d = spotVideo.duration;
+        const ratio =
+          d > 0 && Number.isFinite(d)
+            ? Math.max(0, Math.min(1, spotVideo.currentTime / d))
+            : 0;
+        scrubFill.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
       });
 
-      if (posterImg.parentNode === stage) {
-        stage.replaceChild(videoEl, posterImg);
-      } else {
-        stage.insertBefore(videoEl, topBar);
-      }
+      stage.insertBefore(spotVideo, hoverPlay);
+      card.classList.add("is-previewing");
 
-      card.classList.add("is-inline-active");
-
-      // Swap top-right overlay to Cinema + Close Inline actions (leaves bottom native controls 100% clear)
-      clearNode(rightGroup);
-
-      const cinemaAction = el("button", "stage-action-btn");
-      cinemaAction.type = "button";
-      cinemaAction.setAttribute("aria-label", "在影院模式中查看大图播放");
-      cinemaAction.appendChild(iconExpand());
-      cinemaAction.appendChild(el("span", "", "影院大图"));
-      cinemaAction.addEventListener("click", function (e) {
-        e.stopPropagation();
-        openCardInCinema(cinemaAction);
-      });
-
-      const exitAction = el("button", "stage-action-btn");
-      exitAction.type = "button";
-      exitAction.setAttribute("aria-label", "关闭页内试播并返回封面");
-      exitAction.appendChild(iconClose());
-      exitAction.appendChild(el("span", "", "退出"));
-
-      rightGroup.appendChild(cinemaAction);
-      rightGroup.appendChild(exitAction);
-
-      const entry = {
+      const spotEntry = {
+        kind: "spotlight",
+        autoResume: false,
         card: card,
-        stage: stage,
-        videoEl: videoEl,
+        videoEl: spotVideo,
         restore: function () {
-          const obs = state.inlineObserver;
-          if (obs) {
-            try {
-              obs.unobserve(videoEl);
-            } catch (_e) {
-              // ignore
-            }
+          releaseVideoDecoder(spotVideo);
+          if (spotVideo.parentNode === stage) {
+            stage.removeChild(spotVideo);
           }
-          try {
-            videoEl.pause();
-            videoEl.removeAttribute("src");
-            videoEl.load();
-          } catch (_e) {
-            // ignore
-          }
-          if (videoEl.parentNode === stage) {
-            stage.replaceChild(posterImg, videoEl);
-          }
-          card.classList.remove("is-inline-active");
-          clearNode(rightGroup);
-          if (durPill) rightGroup.appendChild(durPill);
-
-          const idx = state.inlineEntries.indexOf(entry);
-          if (idx !== -1) {
-            state.inlineEntries.splice(idx, 1);
-          }
+          card.classList.remove("is-previewing");
+          const idx = state.inlineEntries.indexOf(spotEntry);
+          if (idx !== -1) state.inlineEntries.splice(idx, 1);
         }
       };
-
-      exitAction.addEventListener("click", function (e) {
-        e.stopPropagation();
-        entry.restore();
-      });
-
-      state.inlineEntries.push(entry);
+      state.inlineEntries.push(spotEntry);
 
       const obs = ensureInlineObserver();
-      if (obs) obs.observe(videoEl);
+      if (obs) obs.observe(spotVideo);
 
-      const p = videoEl.play();
+      const p = spotVideo.play();
       if (p && typeof p.catch === "function") {
-        p.catch(function () {
-          // Autoplay may require user tap on strict WebViews; native controls are visible
-        });
+        p.catch(function () {});
       }
+    } else if (video.src) {
+      // Standard Card: 150ms-Intent Muted Hover-to-Preview
+      let isHovered = false;
+      let hoverTimer = 0;
+      let hoverEntry = null;
+
+      function cleanupHover() {
+        if (hoverTimer) {
+          window.clearTimeout(hoverTimer);
+          hoverTimer = 0;
+        }
+        if (hoverEntry) {
+          const entryRef = hoverEntry;
+          hoverEntry = null;
+          releaseVideoDecoder(entryRef.videoEl);
+          if (entryRef.videoEl && entryRef.videoEl.parentNode === stage) {
+            stage.removeChild(entryRef.videoEl);
+          }
+          const idx = state.inlineEntries.indexOf(entryRef);
+          if (idx !== -1) state.inlineEntries.splice(idx, 1);
+        }
+        card.classList.remove("is-previewing");
+        scrubFill.style.transform = "scaleX(0)";
+      }
+
+      function mountHoverVideo() {
+        hoverTimer = 0;
+        if (
+          !isHovered ||
+          hoverEntry ||
+          !card.isConnected ||
+          state.theater.isOpen ||
+          state.lightbox.isOpen
+        ) {
+          return;
+        }
+
+        // Guarantee at most 1 active hover preview across the grid
+        teardownHoverEntries();
+
+        // Cap total concurrent inline decoders
+        while (state.inlineEntries.length >= MAX_INLINE_VIDEOS) {
+          const candidate = state.inlineEntries.find(function (it) {
+            return it && it.kind !== "bento";
+          });
+          if (candidate && typeof candidate.restore === "function") {
+            candidate.restore();
+          } else {
+            break;
+          }
+        }
+
+        const previewVid = document.createElement("video");
+        previewVid.className = "video-card__preview";
+        previewVid.muted = true;
+        previewVid.defaultMuted = true;
+        previewVid.setAttribute("muted", "");
+        previewVid.loop = true;
+        configurePlaysInline(previewVid);
+        previewVid.preload = "auto";
+        previewVid.src = video.src;
+        applyVideoPlaybackRate(previewVid);
+
+        const entry = {
+          kind: "hover",
+          autoResume: false,
+          card: card,
+          videoEl: previewVid,
+          restore: cleanupHover
+        };
+        hoverEntry = entry;
+        state.inlineEntries.push(entry);
+
+        previewVid.addEventListener("loadedmetadata", function () {
+          applyVideoPlaybackRate(previewVid);
+        });
+
+        function markPreviewing() {
+          if (!isHovered || hoverEntry !== entry) return;
+          card.classList.add("is-previewing");
+        }
+
+        previewVid.addEventListener("loadeddata", markPreviewing);
+        previewVid.addEventListener("playing", markPreviewing);
+        previewVid.addEventListener("timeupdate", function () {
+          if (hoverEntry !== entry) return;
+          const d = previewVid.duration;
+          const ratio =
+            d > 0 && Number.isFinite(d)
+              ? Math.max(0, Math.min(1, previewVid.currentTime / d))
+              : 0;
+          scrubFill.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+        });
+
+        stage.insertBefore(previewVid, hoverPlay);
+
+        const obs = ensureInlineObserver();
+        if (obs) obs.observe(previewVid);
+
+        const p = previewVid.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(function () {});
+        }
+      }
+
+      card.addEventListener("pointerenter", function (e) {
+        if (e.pointerType !== "mouse") return;
+        isHovered = true;
+        if (hoverEntry || hoverTimer) return;
+        hoverTimer = registerTimer(
+          window.setTimeout(mountHoverVideo, HOVER_PREVIEW_DELAY_MS)
+        );
+      });
+
+      card.addEventListener("pointerleave", function (e) {
+        if (e.pointerType && e.pointerType !== "mouse") return;
+        isHovered = false;
+        cleanupHover();
+      });
+
+      card.addEventListener("pointercancel", function () {
+        isHovered = false;
+        cleanupHover();
+      });
     }
 
-    inlineBtn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      activateInlinePlayer();
-    });
-
     stage.addEventListener("click", function () {
-      if (card.classList.contains("is-inline-active")) return;
+      if (isSingleSpotlight && stage.querySelector("video")) return;
       openCardInCinema(stage);
     });
 
     card.appendChild(stage);
 
-    // 2. Clean, Restrained Card Body
+    // 2. Clean Editorial Card Body below Stage
     const body = el("div", "video-card__body");
 
+    const metaTop = el("div", "video-card__meta-top");
+    const metaLeft = el("div", "video-card__meta-left");
+
+    const statusTag = el("span", "card-status-tag card-status-tag--" + status);
+    const statusDot = el("span", "status-pill__dot status-pill__dot--" + status);
+    statusDot.setAttribute("aria-hidden", "true");
+    statusTag.appendChild(statusDot);
+    statusTag.appendChild(document.createTextNode(video.prLabel));
+    metaLeft.appendChild(statusTag);
+
     if (!hideModuleEyebrow && video.moduleName) {
-      const eyebrow = el("div", "video-card__eyebrow");
       const modBtn = el("button", "video-card__module", video.moduleName);
       modBtn.type = "button";
       modBtn.title = "筛选该模块：" + video.moduleName;
@@ -1097,9 +1356,15 @@
         e.stopPropagation();
         applyModuleSearch(video.moduleName);
       });
-      eyebrow.appendChild(modBtn);
-      body.appendChild(eyebrow);
+      metaLeft.appendChild(modBtn);
     }
+
+    metaTop.appendChild(metaLeft);
+
+    if (video.code) {
+      metaTop.appendChild(el("span", "card-code", "#" + video.code));
+    }
+    body.appendChild(metaTop);
 
     const titleEl = el("h4", "video-card__title", video.title);
     titleEl.title = video.title;
@@ -1112,10 +1377,8 @@
       body.appendChild(el("p", "video-card__summary", video.summary));
     }
 
-    // Cap card badges for calm, uncluttered scannability (all badges shown in Cinema Modal)
     const cardLightboxItems = getVideoLightboxItems(video);
-    const maxBadges = cardLightboxItems.length > 0 ? 2 : 3;
-    const displayBadges = video.badges.slice(0, maxBadges);
+    const displayBadges = isSingleSpotlight ? video.badges : video.badges.slice(0, 2);
     if (displayBadges.length > 0 || cardLightboxItems.length > 0) {
       const badgeRow = el("div", "badge-row");
       displayBadges.forEach(function (b) {
@@ -1136,115 +1399,448 @@
       body.appendChild(badgeRow);
     }
 
+    // 3. Adaptive Single-Result Spotlight Actions & 5-Thumb Strobe Filmstrip
+    if (isSingleSpotlight) {
+      const actionsRow = el("div", "spotlight-actions");
+
+      const cinemaBtn = el("button", "ctrl-btn ctrl-btn--primary");
+      cinemaBtn.type = "button";
+      cinemaBtn.appendChild(iconPlay());
+      cinemaBtn.appendChild(el("span", "", "影院大屏播放"));
+      cinemaBtn.addEventListener("click", function () {
+        openCardInCinema(cinemaBtn);
+      });
+      actionsRow.appendChild(cinemaBtn);
+
+      const matchedSuite =
+        (video.moduleId &&
+          state.data &&
+          (state.data.featuredSuiteBySlug[video.moduleId] ||
+            state.data.featuredSuiteById[video.moduleId])) ||
+        null;
+
+      if (matchedSuite) {
+        const suiteBtn = el("button", "ctrl-btn ctrl-btn--accent");
+        suiteBtn.type = "button";
+        suiteBtn.appendChild(iconSpark());
+        suiteBtn.appendChild(el("span", "", "查看对照详情"));
+        suiteBtn.addEventListener("click", function () {
+          switchToFeaturedSuite(matchedSuite.id);
+        });
+        actionsRow.appendChild(suiteBtn);
+      }
+
+      body.appendChild(actionsRow);
+
+      if (cardLightboxItems.length > 0) {
+        const filmstrip = el("div", "spotlight-filmstrip");
+        filmstrip.appendChild(
+          el(
+            "div",
+            "spotlight-filmstrip__label",
+            "高清动作频闪与细节图集（" + cardLightboxItems.length + " 张 · 点击放大）"
+          )
+        );
+
+        const track = el("div", "spotlight-filmstrip__track");
+        cardLightboxItems.slice(0, 5).forEach(function (item, idx) {
+          const thumbBtn = el("button", "spotlight-thumb");
+          thumbBtn.type = "button";
+          thumbBtn.title = item.title || "点击放大查看细节图";
+          thumbBtn.setAttribute(
+            "aria-label",
+            "放大查看第 " + (idx + 1) + " 张：" + (item.title || "细节图")
+          );
+
+          const img = document.createElement("img");
+          img.src = item.src;
+          img.alt = item.title || "高清细节验证图";
+          img.loading = "lazy";
+          img.decoding = "async";
+          thumbBtn.appendChild(img);
+
+          thumbBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            openLightbox(cardLightboxItems, idx, thumbBtn);
+          });
+          track.appendChild(thumbBtn);
+        });
+
+        filmstrip.appendChild(track);
+        body.appendChild(filmstrip);
+      }
+    }
+
     card.appendChild(body);
     return card;
   }
 
   /* ------------------------------------------------------------------------
-     Featured Spotlight Strip (Shown in Grid View)
+     Interactive Flagship Bento Showreel (`createBentoShowreel`)
      ------------------------------------------------------------------------ */
-  function createFeaturedSpotlightStrip(allowDismiss) {
+  function formatBentoKicker(suite) {
+    const parts = [];
+    if (suite.index) parts.push("SUITE " + suite.index);
+    if (suite.slug) parts.push(suite.slug);
+    return parts.join(" · ");
+  }
+
+  function renderBentoMetricsInto(container, suite) {
+    clearNode(container);
+    const metrics = Array.isArray(suite.metrics) ? suite.metrics.slice(0, 5) : [];
+    metrics.forEach(function (m) {
+      if (!m) return;
+      const cell = el("div", "bento-metric");
+      cell.appendChild(el("span", "bento-metric__lbl", m.label || ""));
+      cell.appendChild(el("span", "bento-metric__val", m.value || "—"));
+      container.appendChild(cell);
+    });
+  }
+
+  function createBentoShowreel(allowDismiss) {
     const suites = state.data.featuredSuites;
     if (!suites || suites.length === 0) return null;
 
-    const strip = el("section", "featured-spotlight");
-    strip.setAttribute("aria-label", "精选实拍对照任务推荐");
+    let currentSuite = null;
+    if (state.activeBentoSuiteId) {
+      currentSuite =
+        suites.find(function (s) {
+          return s && s.id === state.activeBentoSuiteId;
+        }) || null;
+    }
+    if (!currentSuite) {
+      currentSuite =
+        suites.find(function (s) {
+          return s && s.id === "hammer";
+        }) || suites[0];
+      state.activeBentoSuiteId = currentSuite.id;
+    }
 
-    const head = el("div", "featured-spotlight__head");
-    const left = el("div", "featured-spotlight__left");
+    let currentSuiteVideos = getSuiteVideos(currentSuite);
+    let currentLightboxItems = getSuiteLightboxItems(currentSuite);
+
+    const section = el("section", "bento-hero");
+    section.setAttribute("aria-label", "1:1 Real-to-Sim 精选实拍与动力学基准舞台");
+
+    // 1. Header Bar
+    const head = el("div", "bento-hero__head");
+
+    const headLeft = el("div", "bento-hero__left");
+    headLeft.style.display = "flex";
+    headLeft.style.alignItems = "center";
+    headLeft.style.gap = "10px";
+    headLeft.style.flexWrap = "wrap";
+    headLeft.style.minWidth = "0";
 
     const badge = el("span", "spotlight-badge");
     badge.appendChild(iconSpark());
-    badge.appendChild(el("span", "", "1:1 Real-to-Sim 精选实拍对照"));
-    left.appendChild(badge);
+    badge.appendChild(el("span", "", "1:1 Real-to-Sim 精选实拍与动力学基准"));
+    headLeft.appendChild(badge);
 
-    const totalGallery = suites.reduce(function (acc, s) {
-      return acc + (Array.isArray(s.gallery) ? s.gallery.length : 0);
-    }, 0);
-    left.appendChild(
-      el(
-        "span",
-        "featured-spotlight__desc",
-        suites.length + " 组实拍对比套件与 " + totalGallery + " 张高精细节验证图，点击直达对照视图"
-      )
+    headLeft.appendChild(
+      el("span", "bento-hero__sub", "悬停或点击右侧卡片即时切换实渲舞台")
     );
-    head.appendChild(left);
+    head.appendChild(headLeft);
 
-    const actions = el("div", "featured-spotlight__actions");
-    const goBtn = el("button", "spotlight-link-btn", "进入实拍对照视图 →");
-    goBtn.type = "button";
-    goBtn.addEventListener("click", function () {
-      switchToFeaturedSuite(null);
+    const headActions = el("div", "bento-hero__actions");
+    const deepLinkBtn = el("button", "spotlight-link-btn", "进入深度对照视图 →");
+    deepLinkBtn.type = "button";
+    deepLinkBtn.addEventListener("click", function () {
+      switchToFeaturedSuite(state.activeBentoSuiteId);
     });
-    actions.appendChild(goBtn);
+    headActions.appendChild(deepLinkBtn);
 
     if (allowDismiss) {
       const dismissBtn = el("button", "spotlight-dismiss-btn");
       dismissBtn.type = "button";
-      dismissBtn.setAttribute("aria-label", "收起精选对照导览条");
+      dismissBtn.setAttribute("aria-label", "收起精选实拍与动力学基准舞台");
       dismissBtn.title = "收起";
       dismissBtn.appendChild(iconClose());
       dismissBtn.addEventListener("click", function () {
         state.spotlightDismissed = true;
         renderShowcase();
       });
-      actions.appendChild(dismissBtn);
+      headActions.appendChild(dismissBtn);
     }
-    head.appendChild(actions);
-    strip.appendChild(head);
 
-    const grid = el("div", "spotlight-grid");
-    grid.setAttribute("data-count", String(suites.length));
-    suites.forEach(function (suite) {
-      const card = el("button", "spotlight-card");
-      card.type = "button";
-      card.setAttribute("aria-label", "查看实拍对照：" + (suite.name || suite.id));
+    head.appendChild(headActions);
+    section.appendChild(head);
 
-      const media = el("div", "spotlight-card__media");
-      if (suite.refImage) {
-        const refImg = document.createElement("img");
-        refImg.src = suite.refImage;
-        refImg.alt = suite.refCaption || "实拍参考图";
-        refImg.loading = "lazy";
-        refImg.decoding = "async";
-        media.appendChild(refImg);
-      }
-      if (suite.heroImage) {
-        const heroImg = document.createElement("img");
-        heroImg.src = suite.heroImage;
-        heroImg.alt = suite.heroCaption || "仿真渲染图";
-        heroImg.loading = "lazy";
-        heroImg.decoding = "async";
-        media.appendChild(heroImg);
-      }
-      media.appendChild(el("span", "spotlight-card__ratio", "1:1"));
-      card.appendChild(media);
+    // 2. Main Bento Grid (Left Stage + Right 4-Suite Selector Rail)
+    const bentoGrid = el("div", "bento-hero__grid");
 
-      const info = el("div", "spotlight-card__info");
-      const top = el("div", "spotlight-card__top");
-      const label = (suite.index ? suite.index + " " : "") + (suite.name || "");
-      top.appendChild(el("span", "spotlight-card__title", label));
+    // 2a. Left Stage
+    const stageWrap = el("div", "bento-stage");
+    const viewport = el("div", "bento-stage__viewport");
 
-      const vidCount = getSuiteVideos(suite).length;
-      const galCount = Array.isArray(suite.gallery) ? suite.gallery.length : 0;
-      top.appendChild(
-        el("span", "spotlight-card__meta", vidCount + " 视频 · " + galCount + " 图")
-      );
-      info.appendChild(top);
+    const leadVideo = currentSuiteVideos[0] || null;
+    const stageVideo = document.createElement("video");
+    stageVideo.className = "bento-stage__video";
+    stageVideo.muted = true;
+    stageVideo.defaultMuted = true;
+    stageVideo.setAttribute("muted", "");
+    stageVideo.loop = true;
+    configurePlaysInline(stageVideo);
+    stageVideo.preload = "metadata";
+    if ((leadVideo && leadVideo.poster) || currentSuite.heroImage) {
+      stageVideo.poster = (leadVideo && leadVideo.poster) || currentSuite.heroImage;
+    }
+    if (leadVideo && leadVideo.src) {
+      stageVideo.src = leadVideo.src;
+    }
+    applyVideoPlaybackRate(stageVideo);
+    viewport.appendChild(stageVideo);
 
-      if (suite.tagline) {
-        info.appendChild(el("span", "spotlight-card__tagline", suite.tagline));
-      }
+    const overlay = el("div", "bento-stage__overlay");
 
-      card.appendChild(info);
-      card.addEventListener("click", function () {
-        switchToFeaturedSuite(suite.id);
+    const copyWrap = el("div", "bento-stage__copy");
+    const kickerEl = el("div", "bento-stage__kicker", formatBentoKicker(currentSuite));
+    const titleEl = el("h3", "bento-stage__title", currentSuite.name || "");
+    const taglineEl = el("p", "bento-stage__tagline", currentSuite.tagline || "");
+    copyWrap.appendChild(kickerEl);
+    copyWrap.appendChild(titleEl);
+    copyWrap.appendChild(taglineEl);
+    overlay.appendChild(copyWrap);
+
+    const ctasWrap = el("div", "bento-stage__ctas");
+
+    const cinemaCta = el("button", "bento-cta bento-cta--primary");
+    cinemaCta.type = "button";
+    cinemaCta.disabled = currentSuiteVideos.length === 0;
+    cinemaCta.appendChild(iconPlay());
+    cinemaCta.appendChild(el("span", "", "影院大屏"));
+    cinemaCta.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (currentSuiteVideos.length === 0) return;
+      openTheater(currentSuiteVideos, 0, cinemaCta, {
+        contextLabel: "精选基准 · " + (currentSuite.name || currentSuite.id)
       });
-      grid.appendChild(card);
+    });
+    ctasWrap.appendChild(cinemaCta);
+
+    const galleryCta = el("button", "bento-cta");
+    galleryCta.type = "button";
+    galleryCta.hidden = currentLightboxItems.length === 0;
+    galleryCta.appendChild(iconZoom());
+    const galleryCtaText = el(
+      "span",
+      "",
+      "高清图集 (" + currentLightboxItems.length + ")"
+    );
+    galleryCta.appendChild(galleryCtaText);
+    galleryCta.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (currentLightboxItems.length === 0) return;
+      openLightbox(currentLightboxItems, 0, galleryCta);
+    });
+    ctasWrap.appendChild(galleryCta);
+
+    const detailCta = el("button", "bento-cta", "对照详情 →");
+    detailCta.type = "button";
+    detailCta.addEventListener("click", function (e) {
+      e.stopPropagation();
+      switchToFeaturedSuite(currentSuite.id);
+    });
+    ctasWrap.appendChild(detailCta);
+
+    overlay.appendChild(ctasWrap);
+    viewport.appendChild(overlay);
+
+    const progressTrack = el("div", "bento-stage__progress");
+    const progressFill = el("span", "bento-stage__progress-fill");
+    progressFill.style.transformOrigin = "left";
+    progressFill.style.transform = "scaleX(0)";
+    progressTrack.appendChild(progressFill);
+    viewport.appendChild(progressTrack);
+
+    viewport.addEventListener("click", function (e) {
+      if (e.target.closest("button")) return;
+      if (currentSuiteVideos.length === 0) return;
+      openTheater(currentSuiteVideos, 0, cinemaCta, {
+        contextLabel: "精选基准 · " + (currentSuite.name || currentSuite.id)
+      });
     });
 
-    strip.appendChild(grid);
-    return strip;
+    stageVideo.addEventListener("loadedmetadata", function () {
+      applyVideoPlaybackRate(stageVideo);
+    });
+    stageVideo.addEventListener("timeupdate", function () {
+      const dur = stageVideo.duration;
+      const ratio =
+        dur > 0 && Number.isFinite(dur)
+          ? Math.max(0, Math.min(1, stageVideo.currentTime / dur))
+          : 0;
+      progressFill.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+    });
+
+    stageWrap.appendChild(viewport);
+
+    const metricsBar = el("div", "bento-stage__metrics");
+    renderBentoMetricsInto(metricsBar, currentSuite);
+    stageWrap.appendChild(metricsBar);
+
+    bentoGrid.appendChild(stageWrap);
+
+    // Register Bento stage video for IntersectionObserver auto-pause & cleanup
+    const bentoEntry = {
+      kind: "bento",
+      autoResume: true,
+      card: section,
+      videoEl: stageVideo,
+      restore: function () {
+        releaseVideoDecoder(stageVideo);
+        const idx = state.inlineEntries.indexOf(bentoEntry);
+        if (idx !== -1) state.inlineEntries.splice(idx, 1);
+      }
+    };
+    state.inlineEntries.push(bentoEntry);
+
+    const obs = ensureInlineObserver();
+    if (obs) obs.observe(stageVideo);
+
+    if (leadVideo && leadVideo.src && !state.theater.isOpen && !state.lightbox.isOpen) {
+      const playPromise = stageVideo.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(function () {});
+      }
+    }
+
+    // 2b. Right Selector Rail
+    const rail = el("div", "bento-rail");
+    const tileButtons = [];
+    let railIntentTimer = 0;
+
+    function clearRailIntent() {
+      if (railIntentTimer) {
+        window.clearTimeout(railIntentTimer);
+        railIntentTimer = 0;
+      }
+    }
+
+    function activateBentoSuite(nextSuite) {
+      if (!nextSuite || nextSuite.id === currentSuite.id) return;
+
+      currentSuite = nextSuite;
+      state.activeBentoSuiteId = nextSuite.id;
+      currentSuiteVideos = getSuiteVideos(nextSuite);
+      currentLightboxItems = getSuiteLightboxItems(nextSuite);
+
+      tileButtons.forEach(function (entry) {
+        const active = entry.suite.id === nextSuite.id;
+        entry.btn.classList.toggle("is-active", active);
+        entry.btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+
+      kickerEl.textContent = formatBentoKicker(nextSuite);
+      titleEl.textContent = nextSuite.name || "";
+      taglineEl.textContent = nextSuite.tagline || "";
+
+      cinemaCta.disabled = currentSuiteVideos.length === 0;
+      galleryCta.hidden = currentLightboxItems.length === 0;
+      galleryCtaText.textContent = "高清图集 (" + currentLightboxItems.length + ")";
+
+      renderBentoMetricsInto(metricsBar, nextSuite);
+
+      progressFill.style.transform = "scaleX(0)";
+      const nextLead = currentSuiteVideos[0] || null;
+      const nextPoster = (nextLead && nextLead.poster) || nextSuite.heroImage || "";
+      const nextSrc = (nextLead && nextLead.src) || "";
+
+      try {
+        stageVideo.pause();
+      } catch (_e) {
+        // Ignore
+      }
+
+      if (nextPoster) {
+        stageVideo.poster = nextPoster;
+      } else {
+        stageVideo.removeAttribute("poster");
+      }
+
+      if (nextSrc) {
+        stageVideo.src = nextSrc;
+        applyVideoPlaybackRate(stageVideo);
+        stageVideo.load();
+        if (!state.theater.isOpen && !state.lightbox.isOpen) {
+          const p = stageVideo.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(function () {});
+          }
+        }
+      } else {
+        stageVideo.removeAttribute("src");
+        stageVideo.load();
+      }
+    }
+
+    suites.forEach(function (suite) {
+      const suiteVids = getSuiteVideos(suite);
+      const suiteLb = getSuiteLightboxItems(suite);
+      const lead = suiteVids[0] || null;
+      const isActive = suite.id === currentSuite.id;
+
+      const tile = el("button", "bento-tile" + (isActive ? " is-active" : ""));
+      tile.type = "button";
+      tile.setAttribute("aria-pressed", isActive ? "true" : "false");
+
+      const thumb = el("div", "bento-tile__thumb");
+      const thumbImg = document.createElement("img");
+      thumbImg.src = (lead && lead.poster) || suite.heroImage || suite.refImage || "";
+      thumbImg.alt = suite.name || "";
+      thumbImg.loading = "lazy";
+      thumbImg.decoding = "async";
+      thumb.appendChild(thumbImg);
+      if (suite.index) {
+        thumb.appendChild(el("span", "bento-tile__idx", suite.index));
+      }
+      tile.appendChild(thumb);
+
+      const tileBody = el("div", "bento-tile__body");
+      const tileTop = el("div", "bento-tile__top");
+      tileTop.appendChild(el("span", "bento-tile__title", suite.name || ""));
+      tileTop.appendChild(
+        el("span", "bento-tile__meta", suiteVids.length + " 视频 · " + suiteLb.length + " 图")
+      );
+      tileBody.appendChild(tileTop);
+
+      if (suite.tagline) {
+        tileBody.appendChild(el("p", "bento-tile__desc", suite.tagline));
+      }
+      tile.appendChild(tileBody);
+
+      tile.addEventListener("click", function () {
+        clearRailIntent();
+        activateBentoSuite(suite);
+      });
+
+      tile.addEventListener("pointerenter", function (e) {
+        if (e.pointerType !== "mouse") return;
+        clearRailIntent();
+        if (suite.id === currentSuite.id) return;
+        railIntentTimer = registerTimer(
+          window.setTimeout(function () {
+            railIntentTimer = 0;
+            if (!tile.isConnected) return;
+            activateBentoSuite(suite);
+          }, BENTO_HOVER_INTENT_MS)
+        );
+      });
+
+      tile.addEventListener("pointerleave", function (e) {
+        if (e.pointerType && e.pointerType !== "mouse") return;
+        clearRailIntent();
+      });
+
+      tile.addEventListener("pointercancel", clearRailIntent);
+
+      tileButtons.push({ suite: suite, btn: tile });
+      rail.appendChild(tile);
+    });
+
+    bentoGrid.appendChild(rail);
+    section.appendChild(bentoGrid);
+    return section;
   }
 
   /* ------------------------------------------------------------------------
@@ -1254,19 +1850,33 @@
     const shell = el("div", "grid-shell");
     const contextLabel = buildFilterContextLabel();
 
+    const domainObj = state.data.domainById[state.activeDomain] || null;
+    const hasSearchOrStatus =
+      Boolean(state.searchQuery.trim()) || state.activeStatus !== "all";
     const isDefaultUnfiltered =
-      state.activeDomain === "all" &&
-      state.activeStatus === "all" &&
-      !state.searchQuery.trim();
-    const isFeaturedDomain = state.activeDomain === "featured";
+      state.activeDomain === "all" && !hasSearchOrStatus;
+    const isFeaturedDomain =
+      (state.activeDomain === "featured" ||
+        Boolean(domainObj && domainObj.isFeaturedFilter)) &&
+      !hasSearchOrStatus;
 
     if ((isDefaultUnfiltered && !state.spotlightDismissed) || isFeaturedDomain) {
-      const strip = createFeaturedSpotlightStrip(!isFeaturedDomain);
-      if (strip) shell.appendChild(strip);
+      const bento = createBentoShowreel(!isFeaturedDomain);
+      if (bento) shell.appendChild(bento);
     }
 
-    const grid = el("div", "showcase-grid");
+    const isSingle = videos.length === 1;
+    const isPair = videos.length === 2;
+    let gridClass = "showcase-grid";
+    if (isSingle) {
+      gridClass += " showcase-grid--single";
+    } else if (isPair) {
+      gridClass += " showcase-grid--pair";
+    }
+
+    const grid = el("div", gridClass);
     grid.setAttribute("data-cols", String(state.gridCols));
+    attachGridProximitySpotlight(grid);
 
     const frag = document.createDocumentFragment();
     for (let i = 0; i < videos.length; i += 1) {
@@ -1274,7 +1884,8 @@
         createVideoCard(videos[i], {
           playlist: videos,
           playlistIndex: i,
-          contextLabel: contextLabel
+          contextLabel: contextLabel,
+          isSingleSpotlight: isSingle
         })
       );
     }
@@ -1284,14 +1895,13 @@
   }
 
   /* ------------------------------------------------------------------------
-     Mode 2: Modules Grouped View Renderer (`按模块分组`)
+     Mode 2: Modules Grouped View Renderer (`按模块`)
      ------------------------------------------------------------------------ */
   function renderModulesView(videos) {
     const shell = el("div", "modules-shell");
     const groups = groupVideosByModule(videos);
     const filterContext = buildFilterContextLabel();
 
-    // Map video id -> index inside filtered videos for seamless cinema navigation
     const globalIndexById = Object.create(null);
     videos.forEach(function (v, idx) {
       globalIndexById[v.id] = idx;
@@ -1450,6 +2060,7 @@
       const body = el("div", "module-group__body");
       const mGrid = el("div", "module-group__grid");
       mGrid.setAttribute("data-count", String(modVideos.length));
+      attachGridProximitySpotlight(mGrid);
 
       modVideos.forEach(function (video) {
         const gIdx =
@@ -1480,7 +2091,8 @@
   function getModuleLightboxItems(mod) {
     if (!mod || !state.data) return [];
     const matchedSuite =
-      (mod.id && (state.data.featuredSuiteBySlug[mod.id] || state.data.featuredSuiteById[mod.id])) ||
+      (mod.id &&
+        (state.data.featuredSuiteBySlug[mod.id] || state.data.featuredSuiteById[mod.id])) ||
       null;
     if (matchedSuite) {
       return getSuiteLightboxItems(matchedSuite);
@@ -1555,11 +2167,15 @@
     }
 
     if (suite.refImage) {
+      const refMatch = galleryBySrc[suite.refImage];
+      const refTagLabel = suite.refLabelZh || "实拍参考图";
       pushUnique({
         src: suite.refImage,
-        tag: prefix + " · 实拍参考图",
-        title: (suite.name || "资产") + " — 真实世界参考图",
-        caption: suite.refCaption || ""
+        tag: prefix + " · " + refTagLabel,
+        title:
+          (refMatch && refMatch.title) ||
+          (suite.name || "资产") + " — " + (suite.refLabelZh || "真实世界参考图"),
+        caption: (refMatch && refMatch.caption) || suite.refCaption || ""
       });
     }
     if (suite.heroImage) {
@@ -1711,7 +2327,7 @@
       }
       section.appendChild(header);
 
-      // 2. Real-vs-Sim Comparison Panel
+      // 2. Real-vs-Sim / Biomechanics Comparison Panel (Preserves refLabelZh/En & connectorLabel)
       const highlights = Array.isArray(suite.highlights) ? suite.highlights : [];
       if (suite.refImage || suite.heroImage || highlights.length > 0) {
         const panel = el("div", "comparison-panel");
@@ -1738,7 +2354,9 @@
             const circle = el("div", "compare-connector__circle");
             circle.appendChild(iconArrowRight());
             connector.appendChild(circle);
-            connector.appendChild(el("span", "compare-connector__label", suite.connectorLabel || "1:1 还原"));
+            connector.appendChild(
+              el("span", "compare-connector__label", suite.connectorLabel || "1:1 还原")
+            );
             compGrid.appendChild(connector);
           }
 
@@ -1776,7 +2394,7 @@
         section.appendChild(panel);
       }
 
-      // 3. Rollout Videos (Poster-First Lazy Cards)
+      // 3. Rollout Videos
       if (suiteVideos.length > 0) {
         const videoBlock = el("div", "video-block");
         const subHead = el("div", "subsection-head");
@@ -1804,6 +2422,8 @@
         videoBlock.appendChild(subHead);
 
         const vGrid = el("div", "video-grid");
+        attachGridProximitySpotlight(vGrid);
+
         suiteVideos.forEach(function (video, idx) {
           vGrid.appendChild(
             createVideoCard(video, {
@@ -1988,6 +2608,9 @@
   }
 
   function switchToFeaturedSuite(suiteId) {
+    if (suiteId) {
+      state.activeBentoSuiteId = suiteId;
+    }
     state.viewMode = "featured";
     syncViewModeUI();
     renderDomainFilters();
@@ -2243,6 +2866,7 @@
 
     if (!state.lightbox.isOpen) {
       document.body.classList.remove("modal-open");
+      resumeAmbientInlineVideosIfVisible();
     }
     updateFabVisibility();
 
@@ -2324,6 +2948,8 @@
   function openLightbox(items, startIndex, openerEl) {
     if (!Array.isArray(items) || items.length === 0) return;
 
+    pauseAllInlineVideos();
+
     state.lightbox.isOpen = true;
     state.lightbox.items = items;
     state.lightbox.index = Math.max(0, Math.min(startIndex || 0, items.length - 1));
@@ -2353,6 +2979,7 @@
 
     if (!state.theater.isOpen) {
       document.body.classList.remove("modal-open");
+      resumeAmbientInlineVideosIfVisible();
     }
     updateFabVisibility();
 
@@ -2384,6 +3011,12 @@
      Event Wiring
      ------------------------------------------------------------------------ */
   function bindEvents() {
+    // Theme Toggle
+    if (dom.btnThemeToggle) {
+      applyTheme(getCurrentTheme(), false);
+      dom.btnThemeToggle.addEventListener("click", toggleTheme);
+    }
+
     // Hero CTAs
     if (dom.btnHeroCinema) {
       dom.btnHeroCinema.addEventListener("click", function () {
@@ -2397,7 +3030,7 @@
 
     if (dom.btnHeroFeatured) {
       dom.btnHeroFeatured.addEventListener("click", function () {
-        switchToFeaturedSuite(null);
+        switchToFeaturedSuite(state.activeBentoSuiteId);
       });
     }
 
@@ -2414,7 +3047,6 @@
 
       if (state.viewMode === "featured") {
         if (isFeaturedPill) return;
-        // Leaving featured view when clicking another domain pill restores browse mode cleanly
         state.viewMode = state.lastBrowseViewMode || "grid";
         syncViewModeUI();
       } else if (nextDomain === state.activeDomain) {
@@ -2735,12 +3367,25 @@
     bindEvents();
 
     if (!window.SHOWCASE_DATA || typeof window.SHOWCASE_DATA !== "object") {
-      dom.heroSubtitle.textContent = "未检测到演示数据集（data.js），请确保数据文件位于同一目录。";
+      if (dom.heroSubtitle) {
+        dom.heroSubtitle.textContent =
+          "未检测到演示数据集（data.js），请确保数据文件位于同一目录。";
+      }
       renderShowcase();
       return;
     }
 
     state.data = normalizeShowcaseData(window.SHOWCASE_DATA);
+
+    if (state.data.featuredSuites.length > 0 && !state.activeBentoSuiteId) {
+      const hammerSuite = state.data.featuredSuites.find(function (s) {
+        return s && s.id === "hammer";
+      });
+      state.activeBentoSuiteId = hammerSuite
+        ? hammerSuite.id
+        : state.data.featuredSuites[0].id;
+    }
+
     renderHero();
     syncViewModeUI();
     syncStatusUI();
