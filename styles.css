@@ -1499,6 +1499,39 @@ input:focus-visible,
   color: #D2DAE5;
 }
 
+.badge--gallery-btn {
+  appearance: none;
+  font-family: inherit;
+  cursor: pointer;
+  background: rgba(15, 118, 110, 0.08);
+  border: 1px solid rgba(15, 118, 110, 0.28);
+  color: #0F766E;
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 140ms var(--ease);
+}
+
+.badge--gallery-btn .icon {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.badge--gallery-btn:hover {
+  background: rgba(15, 118, 110, 0.15);
+  border-color: rgba(15, 118, 110, 0.48);
+  transform: translateY(-0.5px);
+}
+
+.badge--gallery-btn-dark {
+  background: rgba(20, 184, 166, 0.16);
+  border: 1px solid rgba(94, 234, 212, 0.36);
+  color: #99F6E4;
+}
+
+.badge--gallery-btn-dark:hover {
+  background: rgba(20, 184, 166, 0.26);
+  border-color: rgba(94, 234, 212, 0.62);
+}
+
 /* Dense 4-Column Tuning */
 .showcase-grid[data-cols="4"] .video-card__body {
   padding: 10px 12px 12px;

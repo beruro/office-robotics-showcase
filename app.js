@@ -460,6 +460,12 @@
       const featured = Boolean(v.featured || (mod && mod.featured));
       const badges = Array.isArray(v.badges) ? v.badges.filter(Boolean) : [];
       const tags = Array.isArray(v.tags) ? v.tags.filter(Boolean) : [];
+      const rawGallery = Array.isArray(v.gallery) && v.gallery.length > 0
+        ? v.gallery
+        : (mod && Array.isArray(mod.gallery) ? mod.gallery : []);
+      const gallery = rawGallery.filter(function (g) {
+        return g && g.src;
+      });
 
       const searchParts = [
         v.code || "",
@@ -498,6 +504,7 @@
         resolution: v.resolution || "",
         badges: badges,
         tags: tags,
+        gallery: gallery,
         _searchText: searchParts.join(" ").toLowerCase()
       };
 
@@ -1105,13 +1112,27 @@
       body.appendChild(el("p", "video-card__summary", video.summary));
     }
 
-    // Cap card badges to max 3 for calm, uncluttered scannability (all badges shown in Cinema Modal)
-    const displayBadges = video.badges.slice(0, 3);
-    if (displayBadges.length > 0) {
+    // Cap card badges for calm, uncluttered scannability (all badges shown in Cinema Modal)
+    const cardLightboxItems = getVideoLightboxItems(video);
+    const maxBadges = cardLightboxItems.length > 0 ? 2 : 3;
+    const displayBadges = video.badges.slice(0, maxBadges);
+    if (displayBadges.length > 0 || cardLightboxItems.length > 0) {
       const badgeRow = el("div", "badge-row");
       displayBadges.forEach(function (b) {
         badgeRow.appendChild(createBadgeElement(b, false));
       });
+      if (cardLightboxItems.length > 0) {
+        const galBtn = el("button", "badge badge--gallery-btn");
+        galBtn.type = "button";
+        galBtn.title = "点击查看高清动作与细节验证图集（" + cardLightboxItems.length + " 张）";
+        galBtn.appendChild(iconZoom());
+        galBtn.appendChild(el("span", "", "图集 · " + cardLightboxItems.length + " 张"));
+        galBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          openLightbox(cardLightboxItems, 0, galBtn);
+        });
+        badgeRow.appendChild(galBtn);
+      }
       body.appendChild(badgeRow);
     }
 
@@ -1386,6 +1407,7 @@
       header.appendChild(toggleBtn);
 
       const actions = el("div", "module-group__actions");
+      const modGalleryItems = getModuleLightboxItems(mod);
 
       if (matchedFeatured) {
         const featBtn = el("button", "ctrl-btn ctrl-btn--sm ctrl-btn--accent");
@@ -1396,6 +1418,15 @@
           switchToFeaturedSuite(matchedFeatured.id);
         });
         actions.appendChild(featBtn);
+      } else if (modGalleryItems.length > 0) {
+        const galGroupBtn = el("button", "ctrl-btn ctrl-btn--sm ctrl-btn--accent");
+        galGroupBtn.type = "button";
+        galGroupBtn.appendChild(iconZoom());
+        galGroupBtn.appendChild(el("span", "", "细节图集 (" + modGalleryItems.length + ")"));
+        galGroupBtn.addEventListener("click", function () {
+          openLightbox(modGalleryItems, 0, galGroupBtn);
+        });
+        actions.appendChild(galGroupBtn);
       }
 
       actions.appendChild(el("span", "module-count-pill", modVideos.length + " 段"));
@@ -1445,6 +1476,64 @@
   /* ------------------------------------------------------------------------
      Mode 3: Flagship Real-vs-Sim Editorial View (`实拍对照`)
      ------------------------------------------------------------------------ */
+  function getModuleLightboxItems(mod) {
+    if (!mod || !state.data) return [];
+    const matchedSuite =
+      (mod.id && (state.data.featuredSuiteBySlug[mod.id] || state.data.featuredSuiteById[mod.id])) ||
+      null;
+    if (matchedSuite) {
+      return getSuiteLightboxItems(matchedSuite);
+    }
+    const gal = Array.isArray(mod.gallery) ? mod.gallery : [];
+    const items = [];
+    const seen = Object.create(null);
+    const tagPrefix = (mod.name || mod.id || "任务模块") + " · 动作与细节图集";
+    gal.forEach(function (g) {
+      if (!g || !g.src || seen[g.src]) return;
+      seen[g.src] = true;
+      items.push({
+        src: g.src,
+        tag: tagPrefix,
+        title: g.title || (mod.name || "") + " 细节验证图",
+        caption: g.caption || ""
+      });
+    });
+    return items;
+  }
+
+  function getVideoLightboxItems(video) {
+    if (!video || !state.data) return [];
+    const mod = (video.moduleId && state.data.moduleById[video.moduleId]) || null;
+    const matchedSuite =
+      (video.moduleId &&
+        (state.data.featuredSuiteBySlug[video.moduleId] ||
+          state.data.featuredSuiteById[video.moduleId])) ||
+      null;
+    if (matchedSuite) {
+      return getSuiteLightboxItems(matchedSuite);
+    }
+    const gal =
+      Array.isArray(video.gallery) && video.gallery.length > 0
+        ? video.gallery
+        : mod && Array.isArray(mod.gallery)
+        ? mod.gallery
+        : [];
+    const items = [];
+    const seen = Object.create(null);
+    const label = video.moduleName || (mod && mod.name) || video.title || "任务模块";
+    gal.forEach(function (g) {
+      if (!g || !g.src || seen[g.src]) return;
+      seen[g.src] = true;
+      items.push({
+        src: g.src,
+        tag: label + " · 动作与细节图集",
+        title: g.title || label + " 细节验证图",
+        caption: g.caption || ""
+      });
+    });
+    return items;
+  }
+
   function getSuiteLightboxItems(suite) {
     const items = [];
     const seen = Object.create(null);
@@ -2058,6 +2147,17 @@
     video.badges.forEach(function (b) {
       dom.theaterBadges.appendChild(createBadgeElement(b, true));
     });
+    const theaterLightboxItems = getVideoLightboxItems(video);
+    if (theaterLightboxItems.length > 0) {
+      const thGalBtn = el("button", "badge badge--gallery-btn badge--gallery-btn-dark");
+      thGalBtn.type = "button";
+      thGalBtn.appendChild(iconZoom());
+      thGalBtn.appendChild(el("span", "", "查看细节图集 (" + theaterLightboxItems.length + " 张)"));
+      thGalBtn.addEventListener("click", function () {
+        openLightbox(theaterLightboxItems, 0, thGalBtn);
+      });
+      dom.theaterBadges.appendChild(thGalBtn);
+    }
 
     const techParts = [];
     if (video.resolution) techParts.push(video.resolution);

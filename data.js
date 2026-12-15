@@ -333,7 +333,34 @@ window.SHOWCASE_DATA = {
       "status": "open",
       "prNumber": 30,
       "prLabel": "PR #30 · 待合并",
-      "featured": false
+      "featured": false,
+      "gallery": [
+        {
+          "src": "media/images/hammer_biomechanics_strobe.jpg",
+          "title": "10 帧单次挥锤生物力学频闪分解（瞄准 → 轻敲定钉 → +34.8° 蓄力 → 腕滞后 → 3.73 rad/s 甩腕鞭打 → 0.0 mm 齐平）",
+          "caption": "正交挥击平面逐阶段记录真人木工三拍节奏：水平悬停瞄准（+14.7 mm）、轻敲定钉与弹性回弹、+34.8° 高仰角蓄力上翘、近端肘下沉手腕滞后（Wrist Lag）、远端手腕释放鞭打（-0.83 m/s）与 +4.2° 水平锤面正拍齐平。"
+        },
+        {
+          "src": "media/images/hammer_cock_vs_flush_macro.jpg",
+          "title": "高仰角蓄力上翘（+34.8°）→ 水平正拍冲击（+4.2°）→ 三钉 0.00 mm 齐平三联特写",
+          "caption": "原厂双指严格握持减震橡胶手柄（锻钢锤头、八角锤颈与分叉羊角全程零接触），左臂按压固定松木块安全端协同稳固，三枚镀锌圆钉残余突出量均达 0.00 mm。"
+        },
+        {
+          "src": "media/images/hammer_macro_showcase.jpg",
+          "title": "双臂扶板协同、多钉递进挥锤与终态微距六宫格总览",
+          "caption": "完整呈现 1:1 羊角锤与榉木托架、24/27/30 mm 预钉冷杉木块、首钉高仰角蓄力、中钉水平冲击、末钉左臂并行撤离避让与三钉齐平验收。"
+        },
+        {
+          "src": "media/images/hammer_cradle_and_nails_macro.jpg",
+          "title": "1:1 16 oz 锻钢羊角锤、榉木双立柱托架与钢压板冷杉木块资产微距",
+          "caption": "0.443 kg 自由刚体羊角锤（2K 程序化锻钢拉丝、北美山核桃木纹与双色防滑握柄贴图）及带端面年轮、镀锌网格平头钉的夹持木块特写。"
+        },
+        {
+          "src": "media/images/hammer_locked_overview.jpg",
+          "title": "固定双机位（主视角 + 顶视画中画）四阶段闭环验收总览",
+          "caption": "20.0 mm 标准台面间隙固定机位下，从初始静置、提锤扶木、多钉旋转甩腕敲击到 949 帧（18.98 s）高举稳态收尾（Reward = 1）全流程。"
+        }
+      ]
     },
     {
       "id": "office-canonical-rig",
@@ -1089,9 +1116,10 @@ window.SHOWCASE_DATA = {
       "sizeMB": 1.73,
       "resolution": "1280×800",
       "badges": [
-        "甩腕动力学",
-        "三拍节律敲击",
-        "0.0 mm 齐平"
+        "+35.8° 蓄力甩腕",
+        "3.89 rad/s 鞭打",
+        "0.00 mm 齐平",
+        "10/10 反例全拒"
       ],
       "tags": [
         "双臂操作",
@@ -1100,6 +1128,7 @@ window.SHOWCASE_DATA = {
         "钉钉子",
         "动态敲击",
         "甩腕",
+        "频闪分解",
         "工具使用",
         "bimanual",
         "carpenter",
@@ -1107,6 +1136,8 @@ window.SHOWCASE_DATA = {
         "nails",
         "tool use",
         "wrist whip",
+        "biomechanics",
+        "strobe",
         "#30",
         "锤子",
         "铁锤",
