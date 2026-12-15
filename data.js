@@ -429,7 +429,7 @@ window.SHOWCASE_DATA = {
     {
       "id": "bimanual-widefov-sim",
       "name": "宽视野双臂桌面精细操作",
-      "tagline": "79.6° 宽视场黑胡桃木工台四类双臂泛化技能：挂杯、试管入架、推 T 块与叠瓷碗",
+      "tagline": "20 mm 固定缝隙统一标准工位双臂四项泛化技能：挂杯、试管入架、推 T 块与叠瓷碗",
       "domain": "dexterous",
       "status": "open",
       "prNumber": 31,
@@ -1080,8 +1080,8 @@ window.SHOWCASE_DATA = {
       "featured": false,
       "src": "media/videos/o_01_tabletop_hang_two_mugs_on_tree.mp4",
       "poster": "media/posters/o_01_tabletop_hang_two_mugs_on_tree.jpg",
-      "durationSec": 18.67,
-      "sizeMB": 2.21,
+      "durationSec": 19.4,
+      "sizeMB": 1.5,
       "resolution": "1280×800",
       "badges": [
         "双臂协同",
@@ -1119,8 +1119,8 @@ window.SHOWCASE_DATA = {
       "featured": false,
       "src": "media/videos/o_02_tabletop_insert_test_tubes_into_rack.mp4",
       "poster": "media/posters/o_02_tabletop_insert_test_tubes_into_rack.jpg",
-      "durationSec": 13.97,
-      "sizeMB": 1.93,
+      "durationSec": 14.23,
+      "sizeMB": 1.39,
       "resolution": "1280×800",
       "badges": [
         "90° 竖直翻正",
@@ -1158,8 +1158,8 @@ window.SHOWCASE_DATA = {
       "featured": false,
       "src": "media/videos/o_03_tabletop_push_wooden_tee_to_stencil.mp4",
       "poster": "media/posters/o_03_tabletop_push_wooden_tee_to_stencil.jpg",
-      "durationSec": 12.57,
-      "sizeMB": 1.83,
+      "durationSec": 12.63,
+      "sizeMB": 1.16,
       "resolution": "1280×800",
       "badges": [
         "双臂推转",
@@ -1196,8 +1196,8 @@ window.SHOWCASE_DATA = {
       "featured": false,
       "src": "media/videos/o_04_tabletop_stack_three_ceramic_bowls.mp4",
       "poster": "media/posters/o_04_tabletop_stack_three_ceramic_bowls.jpg",
-      "durationSec": 26.13,
-      "sizeMB": 2.56,
+      "durationSec": 25.77,
+      "sizeMB": 1.73,
       "resolution": "1280×800",
       "badges": [
         "三碗同心嵌套",
@@ -1501,7 +1501,7 @@ window.SHOWCASE_DATA = {
       "src": "media/videos/o_13_meeting_flipbox_open_and_av_stage.mp4",
       "poster": "media/posters/o_13_meeting_flipbox_open_and_av_stage.jpg",
       "durationSec": 21.03,
-      "sizeMB": 1.53,
+      "sizeMB": 1.74,
       "resolution": "1280×800",
       "badges": [
         "线盒开盖 ≥75°",
@@ -1542,7 +1542,7 @@ window.SHOWCASE_DATA = {
       "src": "media/videos/o_14_meeting_lights_on_and_daikin_24c.mp4",
       "poster": "media/posters/o_14_meeting_lights_on_and_daikin_24c.jpg",
       "durationSec": 11.33,
-      "sizeMB": 2.62,
+      "sizeMB": 0.59,
       "resolution": "1280×800",
       "badges": [
         "公牛 G18 开关",
@@ -1584,7 +1584,7 @@ window.SHOWCASE_DATA = {
       "src": "media/videos/o_15_meeting_post_session_eco_closeout.mp4",
       "poster": "media/posters/o_15_meeting_post_session_eco_closeout.jpg",
       "durationSec": 19.43,
-      "sizeMB": 1.28,
+      "sizeMB": 1.41,
       "resolution": "1280×800",
       "badges": [
         "四步节能收尾",
@@ -1625,7 +1625,7 @@ window.SHOWCASE_DATA = {
       "src": "media/videos/o_16_stamp_ink_and_seal_contract.mp4",
       "poster": "media/posters/o_16_stamp_ink_and_seal_contract.jpg",
       "durationSec": 17.7,
-      "sizeMB": 1.43,
+      "sizeMB": 1.64,
       "resolution": "1280×800",
       "badges": [
         "动态红章显影",
@@ -1664,7 +1664,7 @@ window.SHOWCASE_DATA = {
       "src": "media/videos/o_17_stamp_reimbursement_and_close_inkbox.mp4",
       "poster": "media/posters/o_17_stamp_reimbursement_and_close_inkbox.jpg",
       "durationSec": 17.23,
-      "sizeMB": 1.28,
+      "sizeMB": 1.46,
       "resolution": "1280×800",
       "badges": [
         "定位误差 1.03 mm",
@@ -1702,7 +1702,7 @@ window.SHOWCASE_DATA = {
       "src": "media/videos/o_18_staple_align_expense_packet.mp4",
       "poster": "media/posters/o_18_staple_align_expense_packet.jpg",
       "durationSec": 13.13,
-      "sizeMB": 2.97,
+      "sizeMB": 0.87,
       "resolution": "1280×800",
       "badges": [
         "抵挡对齐 2.96 mm",
@@ -1740,7 +1740,7 @@ window.SHOWCASE_DATA = {
       "src": "media/videos/o_19_bull_strip_cutoff_heater_preserve_server.mp4",
       "poster": "media/posters/o_19_bull_strip_cutoff_heater_preserve_server.jpg",
       "durationSec": 5.97,
-      "sizeMB": 1.75,
+      "sizeMB": 0.45,
       "resolution": "1280×800",
       "badges": [
         "双路精准断电",
@@ -1784,7 +1784,7 @@ window.SHOWCASE_DATA = {
       "src": "media/videos/o_20_sitstand_desk_preset2_steady_mug.mp4",
       "poster": "media/posters/o_20_sitstand_desk_preset2_steady_mug.jpg",
       "durationSec": 12.67,
-      "sizeMB": 3.9,
+      "sizeMB": 0.99,
       "resolution": "1280×800",
       "badges": [
         "+179.4 mm 抬升",
@@ -1827,7 +1827,7 @@ window.SHOWCASE_DATA = {
       "src": "media/videos/o_21_smart_locker_nfc_fetch_and_latch.mp4",
       "poster": "media/posters/o_21_smart_locker_nfc_fetch_and_latch.jpg",
       "durationSec": 26.27,
-      "sizeMB": 1.91,
+      "sizeMB": 2.21,
       "resolution": "1280×800",
       "badges": [
         "NFC 刷卡解锁",
@@ -1870,8 +1870,8 @@ window.SHOWCASE_DATA = {
       "featured": false,
       "src": "media/videos/o_22_brother_reload_paper_and_start.mp4",
       "poster": "media/posters/o_22_brother_reload_paper_and_start.jpg",
-      "durationSec": 21.77,
-      "sizeMB": 1.43,
+      "durationSec": 22.43,
+      "sizeMB": 1.74,
       "resolution": "1280×800",
       "badges": [
         "拉匣 236.8 mm",
@@ -1912,8 +1912,8 @@ window.SHOWCASE_DATA = {
       "featured": false,
       "src": "media/videos/o_23_deli_dl888b_load_roll_and_feed.mp4",
       "poster": "media/posters/o_23_deli_dl888b_load_roll_and_feed.jpg",
-      "durationSec": 18.7,
-      "sizeMB": 4.67,
+      "durationSec": 18.83,
+      "sizeMB": 1.5,
       "resolution": "1280×800",
       "badges": [
         "翻盖 74.1°",
@@ -1956,7 +1956,7 @@ window.SHOWCASE_DATA = {
       "src": "media/videos/o_24_deli_e3894_hot_laminate_award.mp4",
       "poster": "media/posters/o_24_deli_e3894_hot_laminate_award.jpg",
       "durationSec": 18.07,
-      "sizeMB": 4.1,
+      "sizeMB": 1.18,
       "resolution": "1280×800",
       "badges": [
         "拨 HOT 热塑档",
@@ -1999,7 +1999,7 @@ window.SHOWCASE_DATA = {
       "src": "media/videos/o_25_copyroom_shred_void_voucher.mp4",
       "poster": "media/posters/o_25_copyroom_shred_void_voucher.jpg",
       "durationSec": 13.93,
-      "sizeMB": 3.07,
+      "sizeMB": 0.59,
       "resolution": "1280×800",
       "badges": [
         "区分有效合同",
@@ -2037,7 +2037,7 @@ window.SHOWCASE_DATA = {
       "src": "media/videos/o_26_elevator_badge_call_floor8.mp4",
       "poster": "media/posters/o_26_elevator_badge_call_floor8.jpg",
       "durationSec": 12.63,
-      "sizeMB": 3.7,
+      "sizeMB": 1.04,
       "resolution": "1280×800",
       "badges": [
         "双门联动开启",
@@ -2077,7 +2077,7 @@ window.SHOWCASE_DATA = {
       "src": "media/videos/o_27_pantry_mijia_cup_dispense.mp4",
       "poster": "media/posters/o_27_pantry_mijia_cup_dispense.jpg",
       "durationSec": 15.17,
-      "sizeMB": 3.46,
+      "sizeMB": 0.85,
       "resolution": "1280×800",
       "badges": [
         "先童锁后出水",
