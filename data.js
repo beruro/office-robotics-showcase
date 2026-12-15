@@ -1,14 +1,14 @@
 window.SHOWCASE_DATA = {
   "title": "Office Robotics · 双臂具身操作仿真展厅",
-  "subtitle": "84 段物理闭环实渲 · 31 组任务模块 · 办公 / 茶水 / 机房 / 文印 / 双臂工具",
+  "subtitle": "69 段物理闭环实渲 · 26 组任务模块 · 办公 / 茶水 / 机房 / 文印 / 双臂工具",
   "stats": [
     {
       "label": "实渲视频",
-      "value": "84 段"
+      "value": "69 段"
     },
     {
       "label": "任务模块",
-      "value": "31 组"
+      "value": "26 组"
     },
     {
       "label": "覆盖领域",
@@ -474,56 +474,6 @@ window.SHOWCASE_DATA = {
       "status": "merged",
       "prNumber": 29,
       "prLabel": "PR #29 · 已合并",
-      "featured": false
-    },
-    {
-      "id": "office-meeting-setup",
-      "name": "会议室灯光空调与影音筹备",
-      "tagline": "原厂单臂操控公牛墙面开关、大金 24°C 温控面板、桌面翻盖线盒与会后节能收尾",
-      "domain": "copyroom",
-      "status": "merged",
-      "prNumber": 28,
-      "prLabel": "PR #28 · 已合并",
-      "featured": false
-    },
-    {
-      "id": "office-stamp-staple",
-      "name": "财务合同盖章与报销单装订",
-      "tagline": "1:1 得力印泥盒、公章精准落印留痕与重型订书机对齐装订全流程",
-      "domain": "workstation",
-      "status": "merged",
-      "prNumber": 27,
-      "prLabel": "PR #27 · 已合并",
-      "featured": false
-    },
-    {
-      "id": "office-power-locker",
-      "name": "工位电源安全、智能快递柜与升降桌",
-      "tagline": "公牛分控排插精准断电护机、NFC 刷卡开柜取件落锁及电动升降桌稳杯调高",
-      "domain": "it",
-      "status": "merged",
-      "prNumber": 26,
-      "prLabel": "PR #26 · 已合并",
-      "featured": false
-    },
-    {
-      "id": "office-copyroom-tasks",
-      "name": "文印室补纸、装卷与热覆膜操作",
-      "tagline": "兄弟激光一体机抽匣补 A4 纸、得力面单机换热敏卷与奖状热塑过胶通道推送",
-      "domain": "copyroom",
-      "status": "merged",
-      "prNumber": 25,
-      "prLabel": "PR #25 · 已合并",
-      "featured": false
-    },
-    {
-      "id": "office-intern-tasks",
-      "name": "行政实习生跨场景高频事务",
-      "tagline": "碎纸机销毁作废凭证、刷卡呼梯直达 8 层与米家即热饮水机童锁接水",
-      "domain": "copyroom",
-      "status": "merged",
-      "prNumber": 22,
-      "prLabel": "PR #22 · 已合并",
       "featured": false
     },
     {
@@ -1957,620 +1907,6 @@ window.SHOWCASE_DATA = {
       "code": "32"
     },
     {
-      "id": "o_13_meeting_flipbox_open_and_av_stage",
-      "moduleId": "office-meeting-setup",
-      "moduleName": "会议室灯光空调与影音筹备",
-      "caseName": "meeting-flipbox-open-and-av-stage",
-      "title": "掀开会议桌翻盖线盒并布放影音设备",
-      "summary": "机械臂先勾掀嵌入式拉丝铝会议桌线盒盖至 ≥ 75°，随后从双格桌面收纳托盘中依次取出 Jabra 510 全向麦与得力激光翻页笔，避开保温杯干扰摆放到位。",
-      "domain": "copyroom",
-      "status": "merged",
-      "prNumber": 28,
-      "prLabel": "PR #28 · 已合并",
-      "featured": false,
-      "src": "media/videos/o_13_meeting_flipbox_open_and_av_stage.mp4",
-      "poster": "media/posters/o_13_meeting_flipbox_open_and_av_stage.jpg",
-      "durationSec": 21.03,
-      "sizeMB": 1.74,
-      "resolution": "1280×800",
-      "badges": [
-        "线盒开盖 ≥75°",
-        "全向麦与翻页笔",
-        "零碰保温杯"
-      ],
-      "tags": [
-        "会议室",
-        "桌面翻盖线盒",
-        "全向麦",
-        "Jabra",
-        "激光翻页笔",
-        "会前筹备",
-        "meeting",
-        "flipbox",
-        "av stage",
-        "speakerphone",
-        "presenter",
-        "#28",
-        "空调",
-        "大金",
-        "灯光"
-      ],
-      "code": "33"
-    },
-    {
-      "id": "o_14_meeting_lights_on_and_daikin_24c",
-      "moduleId": "office-meeting-setup",
-      "moduleName": "会议室灯光空调与影音筹备",
-      "caseName": "meeting-lights-on-and-daikin-24c",
-      "title": "开公牛主灯并调大金空调 24°C",
-      "summary": "机械臂并指物理拨通公牛 G18 墙面主灯翘板开关（避开投影遮光键），随后依次点按大金 BRC1E63 线控器电源键及两次降温键，将设定温度由 26°C 精准调至 24°C。",
-      "domain": "copyroom",
-      "status": "merged",
-      "prNumber": 28,
-      "prLabel": "PR #28 · 已合并",
-      "featured": false,
-      "src": "media/videos/o_14_meeting_lights_on_and_daikin_24c.mp4",
-      "poster": "media/posters/o_14_meeting_lights_on_and_daikin_24c.jpg",
-      "durationSec": 11.33,
-      "sizeMB": 0.59,
-      "resolution": "1280×800",
-      "badges": [
-        "公牛 G18 开关",
-        "大金 26→24°C",
-        "零误触按键"
-      ],
-      "tags": [
-        "会议室",
-        "墙面开关",
-        "公牛",
-        "大金空调",
-        "温控器",
-        "按键按压",
-        "meeting",
-        "lights",
-        "daikin",
-        "24c",
-        "thermostat",
-        "switch",
-        "#28",
-        "空调",
-        "大金",
-        "灯光"
-      ],
-      "code": "34"
-    },
-    {
-      "id": "o_15_meeting_post_session_eco_closeout",
-      "moduleId": "office-meeting-setup",
-      "moduleName": "会议室灯光空调与影音筹备",
-      "caseName": "meeting-post-session-eco-closeout",
-      "title": "会后归位翻页笔、合盒并关空调照明",
-      "summary": "会议结束后，机械臂依次将得力翻页笔平放归入托盘格位、推合桌面线盒盖至 ≤ 4°、点按大金空调电源键关机，最后将公牛墙面主灯开关拨回关闭状态。",
-      "domain": "copyroom",
-      "status": "merged",
-      "prNumber": 28,
-      "prLabel": "PR #28 · 已合并",
-      "featured": false,
-      "src": "media/videos/o_15_meeting_post_session_eco_closeout.mp4",
-      "poster": "media/posters/o_15_meeting_post_session_eco_closeout.jpg",
-      "durationSec": 19.43,
-      "sizeMB": 1.41,
-      "resolution": "1280×800",
-      "badges": [
-        "四步节能收尾",
-        "全流程复位",
-        "长程时序"
-      ],
-      "tags": [
-        "会议室",
-        "会后整理",
-        "节能关机",
-        "关空调",
-        "关灯",
-        "合线盒",
-        "meeting",
-        "closeout",
-        "eco",
-        "daikin",
-        "flipbox",
-        "#28",
-        "空调",
-        "大金",
-        "灯光"
-      ],
-      "code": "35"
-    },
-    {
-      "id": "o_16_stamp_ink_and_seal_contract",
-      "moduleId": "office-stamp-staple",
-      "moduleName": "财务合同盖章与报销单装订",
-      "caseName": "stamp-ink-and-seal-contract",
-      "title": "开得力印泥盒蘸印油并精准加盖合同章",
-      "summary": "机械臂掀开得力 9863 圆形朱红印泥盒盖至 91.5°，提取红木柄公司公章按压蘸取印泥（53.5 N），再对准合同签章区垂直施压盖章（误差仅 1.41 mm）清晰呈现红章印记。",
-      "domain": "workstation",
-      "status": "merged",
-      "prNumber": 27,
-      "prLabel": "PR #27 · 已合并",
-      "featured": false,
-      "src": "media/videos/o_16_stamp_ink_and_seal_contract.mp4",
-      "poster": "media/posters/o_16_stamp_ink_and_seal_contract.jpg",
-      "durationSec": 17.7,
-      "sizeMB": 1.64,
-      "resolution": "1280×800",
-      "badges": [
-        "动态红章显影",
-        "定位误差 1.41 mm",
-        "蘸印盖章"
-      ],
-      "tags": [
-        "工位办公",
-        "财务",
-        "盖章",
-        "公司公章",
-        "得力印泥盒",
-        "合同签章",
-        "workstation",
-        "stamp",
-        "seal",
-        "contract",
-        "inkbox",
-        "deli",
-        "#27"
-      ],
-      "code": "36"
-    },
-    {
-      "id": "o_17_stamp_reimbursement_and_close_inkbox",
-      "moduleId": "office-stamp-staple",
-      "moduleName": "财务合同盖章与报销单装订",
-      "caseName": "stamp-reimbursement-and-close-inkbox",
-      "title": "报销单蘸泥盖章、归座公章并合印泥盒",
-      "summary": "机械臂持公章在得力印泥盒蘸泥并对报销单精准盖章（XY 误差 1.03 mm），随后将公章垂直归位至胡桃木章座（倾角 0.11°）并将印泥盒上盖严密扣合归零。",
-      "domain": "workstation",
-      "status": "merged",
-      "prNumber": 27,
-      "prLabel": "PR #27 · 已合并",
-      "featured": false,
-      "src": "media/videos/o_17_stamp_reimbursement_and_close_inkbox.mp4",
-      "poster": "media/posters/o_17_stamp_reimbursement_and_close_inkbox.jpg",
-      "durationSec": 17.23,
-      "sizeMB": 1.46,
-      "resolution": "1280×800",
-      "badges": [
-        "定位误差 1.03 mm",
-        "公章归座",
-        "合盒收尾"
-      ],
-      "tags": [
-        "工位办公",
-        "报销单",
-        "财务盖章",
-        "公章归位",
-        "合印泥盒",
-        "闭环流程",
-        "workstation",
-        "reimbursement",
-        "stamp",
-        "inkbox",
-        "close",
-        "#27"
-      ],
-      "code": "37"
-    },
-    {
-      "id": "o_18_staple_align_expense_packet",
-      "moduleId": "office-stamp-staple",
-      "moduleName": "财务合同盖章与报销单装订",
-      "caseName": "staple-align-expense-packet",
-      "title": "报销凭证送入得力重型订书机对齐装订",
-      "summary": "机械臂从窄托架拾起两页厚报销凭证单并水平平送入得力 0394 重型订书机 18 mm 开口喉槽抵近挡尺（距挡 2.96 mm），再下压手柄至 24°（30.65 N）完成装订并回弹复位。",
-      "domain": "workstation",
-      "status": "merged",
-      "prNumber": 27,
-      "prLabel": "PR #27 · 已合并",
-      "featured": false,
-      "src": "media/videos/o_18_staple_align_expense_packet.mp4",
-      "poster": "media/posters/o_18_staple_align_expense_packet.jpg",
-      "durationSec": 13.13,
-      "sizeMB": 0.87,
-      "resolution": "1280×800",
-      "badges": [
-        "抵挡对齐 2.96 mm",
-        "30.7 N 装订",
-        "弹簧回弹"
-      ],
-      "tags": [
-        "工位办公",
-        "订书机",
-        "得力",
-        "报销单装订",
-        "文档对齐",
-        "按压回弹",
-        "workstation",
-        "stapler",
-        "deli",
-        "expense packet",
-        "align",
-        "#27"
-      ],
-      "code": "38"
-    },
-    {
-      "id": "o_19_bull_strip_cutoff_heater_preserve_server",
-      "moduleId": "office-power-locker",
-      "moduleName": "工位电源安全、智能快递柜与升降桌",
-      "caseName": "bull-strip-cutoff-heater-preserve-server",
-      "title": "公牛分控排插精准断电暖风机保服务器",
-      "summary": "在公牛 GN-B3033 三位独立分控排插上，机械臂依次拨断 2 号取暖器与 3 号台灯双稳态翘板开关，同时全程零触碰 1 号服务器开关确保核心供电不断。",
-      "domain": "it",
-      "status": "merged",
-      "prNumber": 26,
-      "prLabel": "PR #26 · 已合并",
-      "featured": false,
-      "src": "media/videos/o_19_bull_strip_cutoff_heater_preserve_server.mp4",
-      "poster": "media/posters/o_19_bull_strip_cutoff_heater_preserve_server.jpg",
-      "durationSec": 5.97,
-      "sizeMB": 0.45,
-      "resolution": "1280×800",
-      "badges": [
-        "双路精准断电",
-        "服务器零误触",
-        "用电安全"
-      ],
-      "tags": [
-        "IT运维",
-        "公牛排插",
-        "分控开关",
-        "断电保护",
-        "服务器",
-        "翘板开关",
-        "it",
-        "power strip",
-        "bull",
-        "cutoff",
-        "server",
-        "heater",
-        "#26",
-        "插排",
-        "插座",
-        "升降桌",
-        "快递柜",
-        "智能柜"
-      ],
-      "code": "39"
-    },
-    {
-      "id": "o_20_sitstand_desk_preset2_steady_mug",
-      "moduleId": "office-power-locker",
-      "moduleName": "工位电源安全、智能快递柜与升降桌",
-      "caseName": "sitstand-desk-preset2-steady-mug",
-      "title": "马克杯归垫避笔筒并按 2 档稳杯升桌",
-      "summary": "机械臂绕开笔筒干扰将 210 g 陶瓷马克杯居中安放于石板杯垫，撤离后点按电动升降桌手控器 2 号记忆键，驱动桌面平稳抬升 179.4 mm 全程杯体倾角 < 0.01°。",
-      "domain": "it",
-      "status": "merged",
-      "prNumber": 26,
-      "prLabel": "PR #26 · 已合并",
-      "featured": false,
-      "src": "media/videos/o_20_sitstand_desk_preset2_steady_mug.mp4",
-      "poster": "media/posters/o_20_sitstand_desk_preset2_steady_mug.jpg",
-      "durationSec": 12.67,
-      "sizeMB": 0.99,
-      "resolution": "1280×800",
-      "badges": [
-        "+179.4 mm 抬升",
-        "杯倾角 <0.01°",
-        "避障归垫"
-      ],
-      "tags": [
-        "IT运维",
-        "电动升降桌",
-        "记忆档位",
-        "稳杯",
-        "马克杯",
-        "手控按键",
-        "it",
-        "sit-stand desk",
-        "preset 2",
-        "mug",
-        "lift",
-        "#26",
-        "插排",
-        "插座",
-        "升降桌",
-        "快递柜",
-        "智能柜"
-      ],
-      "code": "40"
-    },
-    {
-      "id": "o_21_smart_locker_nfc_fetch_and_latch",
-      "moduleId": "office-power-locker",
-      "moduleName": "工位电源安全、智能快递柜与升降桌",
-      "caseName": "smart-locker-nfc-fetch-and-latch",
-      "title": "NFC 刷卡开快递柜取件并落锁",
-      "summary": "机械臂从槽座夹取工牌贴靠感应区解锁弹出 B02 柜门，放回工牌后拉开门扇至 ≥ 65°，平稳取出内部顺丰包裹正立置入前台托盘，最后推门闭合并重新落锁（≤ 4°）。",
-      "domain": "it",
-      "status": "merged",
-      "prNumber": 26,
-      "prLabel": "PR #26 · 已合并",
-      "featured": false,
-      "src": "media/videos/o_21_smart_locker_nfc_fetch_and_latch.mp4",
-      "poster": "media/posters/o_21_smart_locker_nfc_fetch_and_latch.jpg",
-      "durationSec": 26.27,
-      "sizeMB": 2.21,
-      "resolution": "1280×800",
-      "badges": [
-        "NFC 刷卡解锁",
-        "开柜取件",
-        "关门重锁"
-      ],
-      "tags": [
-        "IT运维",
-        "智能快递柜",
-        "NFC刷卡",
-        "工牌",
-        "取包裹",
-        "落锁",
-        "it",
-        "smart locker",
-        "nfc",
-        "badge",
-        "parcel",
-        "latch",
-        "#26",
-        "插排",
-        "插座",
-        "升降桌",
-        "快递柜",
-        "智能柜"
-      ],
-      "code": "41"
-    },
-    {
-      "id": "o_22_brother_reload_paper_and_start",
-      "moduleId": "office-copyroom-tasks",
-      "moduleName": "文印室补纸、装卷与热覆膜操作",
-      "caseName": "brother-reload-paper-and-start",
-      "title": "兄弟一体机抽匣补 A4 纸并启动",
-      "summary": "机械臂拉出兄弟 DCP-L2535DW 下层 250 页进纸匣，避开废纸盒夹取整叠 A4 纸水平放平入匣（倾角 0.001°），推平归位后按下绿色启动键恢复打印作业。",
-      "domain": "copyroom",
-      "status": "merged",
-      "prNumber": 25,
-      "prLabel": "PR #25 · 已合并",
-      "featured": false,
-      "src": "media/videos/o_22_brother_reload_paper_and_start.mp4",
-      "poster": "media/posters/o_22_brother_reload_paper_and_start.jpg",
-      "durationSec": 22.43,
-      "sizeMB": 1.74,
-      "resolution": "1280×800",
-      "badges": [
-        "拉匣 236.8 mm",
-        "平置 0.001°",
-        "一键续打"
-      ],
-      "tags": [
-        "文印室",
-        "兄弟打印机",
-        "激光一体机",
-        "补纸",
-        "A4纸",
-        "纸匣",
-        "copyroom",
-        "brother",
-        "mfp",
-        "reload paper",
-        "start",
-        "#25",
-        "打印机",
-        "复印机",
-        "标签机",
-        "塑封机"
-      ],
-      "code": "42"
-    },
-    {
-      "id": "o_23_deli_dl888b_load_roll_and_feed",
-      "moduleId": "office-copyroom-tasks",
-      "moduleName": "文印室补纸、装卷与热覆膜操作",
-      "caseName": "deli-dl888b-load-roll-and-feed",
-      "title": "得力面单机开盖装热敏纸卷并按走纸键",
-      "summary": "机械臂掀开得力 DL-888B 翻盖至 74.1°，绕开封箱胶带夹取 Ø66×100 mm 热敏面单卷水平落入纸仓，压合翻盖齐平归零后按下圆形走纸键完成出纸测试。",
-      "domain": "copyroom",
-      "status": "merged",
-      "prNumber": 25,
-      "prLabel": "PR #25 · 已合并",
-      "featured": false,
-      "src": "media/videos/o_23_deli_dl888b_load_roll_and_feed.mp4",
-      "poster": "media/posters/o_23_deli_dl888b_load_roll_and_feed.jpg",
-      "durationSec": 18.83,
-      "sizeMB": 1.5,
-      "resolution": "1280×800",
-      "badges": [
-        "翻盖 74.1°",
-        "零倾角装卷",
-        "走纸自检"
-      ],
-      "tags": [
-        "文印室",
-        "得力",
-        "面单打印机",
-        "热敏纸卷",
-        "装卷",
-        "快递面单",
-        "copyroom",
-        "deli",
-        "dl888b",
-        "label printer",
-        "thermal roll",
-        "feed",
-        "#25",
-        "打印机",
-        "复印机",
-        "标签机",
-        "塑封机"
-      ],
-      "code": "43"
-    },
-    {
-      "id": "o_24_deli_e3894_hot_laminate_award",
-      "moduleId": "office-copyroom-tasks",
-      "moduleName": "文印室补纸、装卷与热覆膜操作",
-      "caseName": "deli-e3894-hot-laminate-award",
-      "title": "得力过胶机切热塑档并送入荣誉奖状覆膜",
-      "summary": "机械臂先将得力 E3894 温控滑块拨至 HOT 热塑档，避开便签干扰从双槽立架取出荣誉奖状，水平对准 334 × 4 mm 入口送入电动滚轴并穿过后部出纸托盘。",
-      "domain": "copyroom",
-      "status": "merged",
-      "prNumber": 25,
-      "prLabel": "PR #25 · 已合并",
-      "featured": false,
-      "src": "media/videos/o_24_deli_e3894_hot_laminate_award.mp4",
-      "poster": "media/posters/o_24_deli_e3894_hot_laminate_award.jpg",
-      "durationSec": 18.07,
-      "sizeMB": 1.18,
-      "resolution": "1280×800",
-      "badges": [
-        "拨 HOT 热塑档",
-        "滚轴通道穿送",
-        "倾角 0.12°"
-      ],
-      "tags": [
-        "文印室",
-        "得力",
-        "过胶机",
-        "热塑覆膜",
-        "奖状",
-        "文档保护",
-        "copyroom",
-        "deli",
-        "e3894",
-        "laminator",
-        "award",
-        "hot laminate",
-        "#25",
-        "打印机",
-        "复印机",
-        "标签机",
-        "塑封机"
-      ],
-      "code": "44"
-    },
-    {
-      "id": "o_25_copyroom_shred_void_voucher",
-      "moduleId": "office-intern-tasks",
-      "moduleName": "行政实习生跨场景高频事务",
-      "caseName": "copyroom-shred-void-voucher",
-      "title": "得力碎纸机拨自动档销毁作废财务凭证",
-      "summary": "机械臂拨动得力 E9939 碎纸机顶部模式开关至 AUTO 档，绕开有效商业合同夹取红章 A5 作废凭证，垂直送入顶部刀口借自然重力落入 15 L 密封碎纸桶。",
-      "domain": "copyroom",
-      "status": "merged",
-      "prNumber": 22,
-      "prLabel": "PR #22 · 已合并",
-      "featured": false,
-      "src": "media/videos/o_25_copyroom_shred_void_voucher.mp4",
-      "poster": "media/posters/o_25_copyroom_shred_void_voucher.jpg",
-      "durationSec": 13.93,
-      "sizeMB": 0.59,
-      "resolution": "1280×800",
-      "badges": [
-        "区分有效合同",
-        "拨 AUTO 档",
-        "重力落桶"
-      ],
-      "tags": [
-        "文印室",
-        "碎纸机",
-        "得力",
-        "作废凭证",
-        "文件销毁",
-        "实习生任务",
-        "copyroom",
-        "shredder",
-        "deli",
-        "void voucher",
-        "shred",
-        "#22"
-      ],
-      "code": "45"
-    },
-    {
-      "id": "o_26_elevator_badge_call_floor8",
-      "moduleId": "office-intern-tasks",
-      "moduleName": "行政实习生跨场景高频事务",
-      "caseName": "elevator-badge-call-floor8",
-      "title": "呼梯开双门、刷工牌并选按 8 层",
-      "summary": "机械臂并指按下电梯厅外呼上行键触发 900 mm 联动不锈钢双门开启，随即夹起工牌贴靠轿厢操纵箱 NFC 区刷卡授权，再精准点按 8 层按钮且零误触告警键。",
-      "domain": "copyroom",
-      "status": "merged",
-      "prNumber": 22,
-      "prLabel": "PR #22 · 已合并",
-      "featured": false,
-      "src": "media/videos/o_26_elevator_badge_call_floor8.mp4",
-      "poster": "media/posters/o_26_elevator_badge_call_floor8.jpg",
-      "durationSec": 12.63,
-      "sizeMB": 1.04,
-      "resolution": "1280×800",
-      "badges": [
-        "双门联动开启",
-        "NFC 刷卡选层",
-        "零误触告警"
-      ],
-      "tags": [
-        "办公通行",
-        "电梯",
-        "呼梯",
-        "刷卡乘梯",
-        "8层",
-        "工牌",
-        "RFID",
-        "实习生任务",
-        "copyroom",
-        "elevator",
-        "badge",
-        "nfc",
-        "floor 8",
-        "#22"
-      ],
-      "code": "46"
-    },
-    {
-      "id": "o_27_pantry_mijia_cup_dispense",
-      "moduleId": "office-intern-tasks",
-      "moduleName": "行政实习生跨场景高频事务",
-      "caseName": "pantry-mijia-cup-dispense",
-      "title": "米家即热饮水机放杯、解童锁并接热水",
-      "summary": "机械臂绕开干扰汽水罐稳握陶瓷杯置中于米家 S1 沥水盘出水口下方，撤离后并指严格按顺序先触按童锁键再按出水键完成接水操作。",
-      "domain": "pantry",
-      "status": "merged",
-      "prNumber": 22,
-      "prLabel": "PR #22 · 已合并",
-      "featured": false,
-      "src": "media/videos/o_27_pantry_mijia_cup_dispense.mp4",
-      "poster": "media/posters/o_27_pantry_mijia_cup_dispense.jpg",
-      "durationSec": 15.17,
-      "sizeMB": 0.85,
-      "resolution": "1280×800",
-      "badges": [
-        "先童锁后出水",
-        "居中接水",
-        "防误触汽水罐"
-      ],
-      "tags": [
-        "茶水间",
-        "米家饮水机",
-        "即热饮水机",
-        "童锁解锁",
-        "接热水",
-        "陶瓷杯",
-        "pantry",
-        "mijia",
-        "water dispenser",
-        "child lock",
-        "dispense",
-        "#22"
-      ],
-      "code": "47"
-    },
-    {
       "id": "o_28_copyroom_appliances_showcase",
       "moduleId": "office-copyroom-assets",
       "moduleName": "文印室商用设备 1:1 关节资产集",
@@ -2607,7 +1943,7 @@ window.SHOWCASE_DATA = {
         "deli",
         "#20"
       ],
-      "code": "48"
+      "code": "33"
     },
     {
       "id": "o_29_elevator_door_buttons_showcase",
@@ -2648,7 +1984,7 @@ window.SHOWCASE_DATA = {
         "showcase",
         "#19"
       ],
-      "code": "49"
+      "code": "34"
     },
     {
       "id": "o_30_pantry_appliances_showcase",
@@ -2688,7 +2024,7 @@ window.SHOWCASE_DATA = {
         "nespresso",
         "#18"
       ],
-      "code": "50"
+      "code": "35"
     },
     {
       "id": "m_01_board_draw_left_triangle",
@@ -2725,7 +2061,7 @@ window.SHOWCASE_DATA = {
         "draw",
         "#16"
       ],
-      "code": "51"
+      "code": "36"
     },
     {
       "id": "m_02_board_solve_multiplication",
@@ -2761,7 +2097,7 @@ window.SHOWCASE_DATA = {
         "math",
         "#16"
       ],
-      "code": "52"
+      "code": "37"
     },
     {
       "id": "m_03_board_write_animal_word",
@@ -2798,7 +2134,7 @@ window.SHOWCASE_DATA = {
         "dog",
         "#16"
       ],
-      "code": "53"
+      "code": "38"
     },
     {
       "id": "m_04_unbox_mouse",
@@ -2836,7 +2172,7 @@ window.SHOWCASE_DATA = {
         "mouse",
         "#13"
       ],
-      "code": "54"
+      "code": "39"
     },
     {
       "id": "m_05_unbox_selective",
@@ -2873,7 +2209,7 @@ window.SHOWCASE_DATA = {
         "mouse",
         "#13"
       ],
-      "code": "55"
+      "code": "40"
     },
     {
       "id": "m_06_unbox_stapler",
@@ -2910,7 +2246,7 @@ window.SHOWCASE_DATA = {
         "deli",
         "#13"
       ],
-      "code": "56"
+      "code": "41"
     },
     {
       "id": "m_07_pantry_cup_recycle",
@@ -2948,7 +2284,7 @@ window.SHOWCASE_DATA = {
         "recycle",
         "#12"
       ],
-      "code": "57"
+      "code": "42"
     },
     {
       "id": "m_08_cable_plant",
@@ -2985,7 +2321,7 @@ window.SHOWCASE_DATA = {
         "workstation",
         "#11"
       ],
-      "code": "58"
+      "code": "43"
     },
     {
       "id": "m_09_drawer_mouse",
@@ -3022,7 +2358,7 @@ window.SHOWCASE_DATA = {
         "elloven",
         "#11"
       ],
-      "code": "59"
+      "code": "44"
     },
     {
       "id": "m_10_workstation_tidy",
@@ -3059,7 +2395,7 @@ window.SHOWCASE_DATA = {
         "ikea",
         "#11"
       ],
-      "code": "60"
+      "code": "45"
     },
     {
       "id": "m_11_nespresso_brew_espresso",
@@ -3096,7 +2432,7 @@ window.SHOWCASE_DATA = {
         "brew",
         "#10"
       ],
-      "code": "61"
+      "code": "46"
     },
     {
       "id": "m_12_pantry_sparkling_slot",
@@ -3132,7 +2468,7 @@ window.SHOWCASE_DATA = {
         "shelf",
         "#10"
       ],
-      "code": "62"
+      "code": "47"
     },
     {
       "id": "m_13_pantry_upright_slim_can",
@@ -3167,7 +2503,7 @@ window.SHOWCASE_DATA = {
         "upright",
         "#10"
       ],
-      "code": "63"
+      "code": "48"
     },
     {
       "id": "m_14_shelf_rear_tea_extract",
@@ -3203,7 +2539,7 @@ window.SHOWCASE_DATA = {
         "shelf",
         "#10"
       ],
-      "code": "64"
+      "code": "49"
     },
     {
       "id": "m_15_erase_left_column",
@@ -3238,7 +2574,7 @@ window.SHOWCASE_DATA = {
         "erase",
         "#9"
       ],
-      "code": "65"
+      "code": "50"
     },
     {
       "id": "m_16_wipe_coffee",
@@ -3274,7 +2610,7 @@ window.SHOWCASE_DATA = {
         "cleaning",
         "#9"
       ],
-      "code": "66"
+      "code": "51"
     },
     {
       "id": "m_17_dc_plug_monitor_a",
@@ -3310,7 +2646,7 @@ window.SHOWCASE_DATA = {
         "repair",
         "#8"
       ],
-      "code": "67"
+      "code": "52"
     },
     {
       "id": "m_18_dc_replace_faulty_a",
@@ -3346,7 +2682,7 @@ window.SHOWCASE_DATA = {
         "repair",
         "#8"
       ],
-      "code": "68"
+      "code": "53"
     },
     {
       "id": "m_19_dc_unplug_monitor_b",
@@ -3382,7 +2718,7 @@ window.SHOWCASE_DATA = {
         "repair",
         "#8"
       ],
-      "code": "69"
+      "code": "54"
     },
     {
       "id": "m_20_deli_badge_tray",
@@ -3420,7 +2756,7 @@ window.SHOWCASE_DATA = {
         "paper",
         "#7"
       ],
-      "code": "70"
+      "code": "55"
     },
     {
       "id": "m_21_hdmi_pc_to_switcher",
@@ -3457,7 +2793,7 @@ window.SHOWCASE_DATA = {
         "cable",
         "#6"
       ],
-      "code": "71"
+      "code": "56"
     },
     {
       "id": "m_22_usbc_dock_video_port",
@@ -3494,7 +2830,7 @@ window.SHOWCASE_DATA = {
         "video",
         "#6"
       ],
-      "code": "72"
+      "code": "57"
     },
     {
       "id": "m_23_pack_powerbank",
@@ -3536,7 +2872,7 @@ window.SHOWCASE_DATA = {
         "#17",
         "背包"
       ],
-      "code": "73"
+      "code": "58"
     },
     {
       "id": "m_24_pack_stationery",
@@ -3578,7 +2914,7 @@ window.SHOWCASE_DATA = {
         "背包",
         "挂件"
       ],
-      "code": "74"
+      "code": "59"
     },
     {
       "id": "m_25_pack_thermos",
@@ -3619,7 +2955,7 @@ window.SHOWCASE_DATA = {
         "背包",
         "挂件"
       ],
-      "code": "75"
+      "code": "60"
     },
     {
       "id": "m_26_deli_filing",
@@ -3657,7 +2993,7 @@ window.SHOWCASE_DATA = {
         "shelf",
         "#4"
       ],
-      "code": "76"
+      "code": "61"
     },
     {
       "id": "m_27_rj45_c05",
@@ -3695,7 +3031,7 @@ window.SHOWCASE_DATA = {
         "#3",
         "网口"
       ],
-      "code": "77"
+      "code": "62"
     },
     {
       "id": "m_28_rj45_c06",
@@ -3732,7 +3068,7 @@ window.SHOWCASE_DATA = {
         "#3",
         "网口"
       ],
-      "code": "78"
+      "code": "63"
     },
     {
       "id": "m_29_rj45_c10",
@@ -3770,7 +3106,7 @@ window.SHOWCASE_DATA = {
         "#3",
         "网口"
       ],
-      "code": "79"
+      "code": "64"
     },
     {
       "id": "m_30_toolbox_open_retrieve",
@@ -3807,7 +3143,7 @@ window.SHOWCASE_DATA = {
         "screwdriver",
         "#2"
       ],
-      "code": "80"
+      "code": "65"
     },
     {
       "id": "m_31_toolbox_stow_lock",
@@ -3843,7 +3179,7 @@ window.SHOWCASE_DATA = {
         "lock",
         "#2"
       ],
-      "code": "81"
+      "code": "66"
     },
     {
       "id": "m_32_o02_keyboard_align_mat",
@@ -3879,7 +3215,7 @@ window.SHOWCASE_DATA = {
         "align",
         "#1"
       ],
-      "code": "82"
+      "code": "67"
     },
     {
       "id": "m_33_p02_lamp_unfold_detent2",
@@ -3916,7 +3252,7 @@ window.SHOWCASE_DATA = {
         "unfold",
         "#1"
       ],
-      "code": "83"
+      "code": "68"
     },
     {
       "id": "m_34_p03_keyboard_press_esc",
@@ -3953,7 +3289,7 @@ window.SHOWCASE_DATA = {
         "press",
         "#1"
       ],
-      "code": "84"
+      "code": "69"
     }
   ]
 };
