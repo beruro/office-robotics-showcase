@@ -1,14 +1,14 @@
 window.SHOWCASE_DATA = {
   "title": "Office Robotics · 双臂具身操作仿真展厅",
-  "subtitle": "69 段物理闭环实渲 · 26 组任务模块 · 办公 / 茶水 / 机房 / 文印 / 双臂工具",
+  "subtitle": "57 段物理闭环实渲 · 23 组任务模块 · 办公 / 茶水 / 机房 / 文印 / 双臂工具",
   "stats": [
     {
       "label": "实渲视频",
-      "value": "69 段"
+      "value": "57 段"
     },
     {
       "label": "任务模块",
-      "value": "26 组"
+      "value": "23 组"
     },
     {
       "label": "覆盖领域",
@@ -425,36 +425,6 @@ window.SHOWCASE_DATA = {
           "caption": "20.0 mm 标准台面间隙固定机位下，从初始静置、提锤扶木、多钉旋转甩腕敲击到 949 帧（18.98 s）高举稳态收尾（Reward = 1）全流程。"
         }
       ]
-    },
-    {
-      "id": "bimanual-widefov-gen-pack",
-      "name": "宽视野双臂泛化套件（W05–W08）",
-      "tagline": "1:1 黑胡桃木宽视野双臂台：套娃尺寸排序、双片烤吐司、最大四位数排列与四物朝左装箱",
-      "domain": "dexterous",
-      "status": "open",
-      "prNumber": null,
-      "prLabel": "最新双臂 · 泛化",
-      "featured": false
-    },
-    {
-      "id": "bimanual-widefov-memory-pack",
-      "name": "宽视野双臂记忆与时序套件（W09–W12）",
-      "tagline": "1:1 记忆与因果时序评测：扣罩红绿蓝揭盖、三步换块按确认钮、无模板互换 T 块与看卡按键",
-      "domain": "dexterous",
-      "status": "open",
-      "prNumber": null,
-      "prLabel": "最新双臂 · 记忆",
-      "featured": false
-    },
-    {
-      "id": "bimanual-widefov-precision-lh-pack",
-      "name": "宽视野双臂精密与长程套件（W13–W16）",
-      "tagline": "1:1 高精接触与长程协同：扶罐投币、空中双臂交接插钥匙拧锁、彩虹木琴连敲与四蛋入托合盖",
-      "domain": "dexterous",
-      "status": "open",
-      "prNumber": null,
-      "prLabel": "最新双臂 · 精密长程",
-      "featured": false
     },
     {
       "id": "bimanual-widefov-sim",
@@ -1047,446 +1017,6 @@ window.SHOWCASE_DATA = {
       "code": "09"
     },
     {
-      "id": "w05_tabletop_sort_nesting_dolls_by_size",
-      "code": "10",
-      "moduleId": "bimanual-widefov-gen-pack",
-      "moduleName": "宽视野双臂泛化套件（W05–W08）",
-      "caseName": "tabletop-sort-nesting-dolls-by-size",
-      "title": "五只俄罗斯套娃按尺寸从左到右排序",
-      "summary": "双臂识别 5 只渐变尺寸手绘俄罗斯套娃，按从小到大顺序在木纹基线垫上从左到右整齐排成一线（X 对齐误差 1.6–3.9 mm，直立倾角 ≤ 0.004°），全流程零碰撞。",
-      "domain": "dexterous",
-      "status": "open",
-      "prNumber": null,
-      "prLabel": "最新双臂 · W05",
-      "featured": false,
-      "src": "media/videos/w05_tabletop_sort_nesting_dolls_by_size.mp4",
-      "poster": "media/posters/w05_tabletop_sort_nesting_dolls_by_size.jpg",
-      "durationSec": 32.27,
-      "sizeMB": 3.85,
-      "resolution": "1280×800",
-      "badges": [
-        "Reward 1/1",
-        "5 娃尺寸排序",
-        "G0–G6 全过"
-      ],
-      "tags": [
-        "套娃",
-        "俄罗斯套娃",
-        "排序",
-        "泛化",
-        "双臂",
-        "宽视野",
-        "W05",
-        "dolls",
-        "nesting",
-        "sort"
-      ]
-    },
-    {
-      "id": "w06_tabletop_make_two_slices_toast",
-      "code": "11",
-      "moduleId": "bimanual-widefov-gen-pack",
-      "moduleName": "宽视野双臂泛化套件（W05–W08）",
-      "caseName": "tabletop-make-two-slices-toast",
-      "title": "双片吐司竖直入槽并压下烤面包机拨杆",
-      "summary": "双臂依次从编织篮拾取 2 片立体吐司面包，竖直精准插入复古烤面包机双独立空腔槽内，随后物理压下前端拨杆至 48.0 mm 机械棘爪锁止并点亮烘烤指示灯。",
-      "domain": "dexterous",
-      "status": "open",
-      "prNumber": null,
-      "prLabel": "最新双臂 · W06",
-      "featured": false,
-      "src": "media/videos/w06_tabletop_make_two_slices_toast.mp4",
-      "poster": "media/posters/w06_tabletop_make_two_slices_toast.jpg",
-      "durationSec": 22.97,
-      "sizeMB": 2.36,
-      "resolution": "1280×800",
-      "badges": [
-        "Reward 1/1",
-        "双空腔+棘爪锁",
-        "G0–G6 全过"
-      ],
-      "tags": [
-        "烤面包机",
-        "吐司",
-        "面包",
-        "拨杆",
-        "泛化",
-        "双臂",
-        "W06",
-        "toast",
-        "toaster",
-        "bread"
-      ]
-    },
-    {
-      "id": "w07_tabletop_arrange_largest_number",
-      "code": "12",
-      "moduleId": "bimanual-widefov-gen-pack",
-      "moduleName": "宽视野双臂泛化套件（W05–W08）",
-      "caseName": "tabletop-arrange-largest-number",
-      "title": "四枚实木数字砖排成最大四位数 9731",
-      "summary": "双臂读取桌面乱序分布的 3、1、9、7 四枚枫木数字砖，推理出最大四位数组合并从左到右精准落位于深色展示垫四格（9731，定位误差 0.60 mm，偏航 0.46°）。",
-      "domain": "dexterous",
-      "status": "open",
-      "prNumber": null,
-      "prLabel": "最新双臂 · W07",
-      "featured": false,
-      "src": "media/videos/w07_tabletop_arrange_largest_number.mp4",
-      "poster": "media/posters/w07_tabletop_arrange_largest_number.jpg",
-      "durationSec": 25.63,
-      "sizeMB": 3.82,
-      "resolution": "1280×800",
-      "badges": [
-        "Reward 1/1",
-        "推理 9731",
-        "误差 0.60 mm"
-      ],
-      "tags": [
-        "数字砖",
-        "最大数",
-        "9731",
-        "排序",
-        "推理",
-        "泛化",
-        "W07",
-        "number",
-        "tiles",
-        "arrange"
-      ]
-    },
-    {
-      "id": "w08_tabletop_pack_four_objects_facing_left",
-      "code": "13",
-      "moduleId": "bimanual-widefov-gen-pack",
-      "moduleName": "宽视野双臂泛化套件（W05–W08）",
-      "caseName": "tabletop-pack-four-objects-facing-left",
-      "title": "四件方向性日常物件正面朝左整齐装箱",
-      "summary": "双臂拾取玩具小车、迷你运动鞋、木锤与牙刷四件具明显前向特征的散落物件，逐一调姿使正面统一朝左（误差 ≤ 1.06°）并无重叠装入开口桦木收纳箱。",
-      "domain": "dexterous",
-      "status": "open",
-      "prNumber": null,
-      "prLabel": "最新双臂 · W08",
-      "featured": false,
-      "src": "media/videos/w08_tabletop_pack_four_objects_facing_left.mp4",
-      "poster": "media/posters/w08_tabletop_pack_four_objects_facing_left.jpg",
-      "durationSec": 30.2,
-      "sizeMB": 3.14,
-      "resolution": "1280×800",
-      "badges": [
-        "Reward 1/1",
-        "4 物统一朝左",
-        "朝向误差 1.06°"
-      ],
-      "tags": [
-        "装箱",
-        "玩具车",
-        "运动鞋",
-        "木锤",
-        "牙刷",
-        "朝向",
-        "泛化",
-        "W08",
-        "pack",
-        "box",
-        "left"
-      ]
-    },
-    {
-      "id": "w09_tabletop_cover_and_uncover_colored_blocks",
-      "code": "14",
-      "moduleId": "bimanual-widefov-memory-pack",
-      "moduleName": "宽视野双臂记忆与时序套件（W09–W12）",
-      "caseName": "tabletop-cover-and-uncover-colored-blocks",
-      "title": "左到右扣罩遮挡后凭记忆按红绿蓝揭盖",
-      "summary": "两阶段记忆任务：先严格从左至右依次扣上 3 只不透明木盖罩完全遮蔽绿/蓝/红三色木块并保持 4.06 秒，再凭记忆严格按红→绿→蓝顺序依次揭盖并归放后排托盘。",
-      "domain": "dexterous",
-      "status": "open",
-      "prNumber": null,
-      "prLabel": "最新双臂 · W09",
-      "featured": false,
-      "src": "media/videos/w09_tabletop_cover_and_uncover_colored_blocks.mp4",
-      "poster": "media/posters/w09_tabletop_cover_and_uncover_colored_blocks.jpg",
-      "durationSec": 45.97,
-      "sizeMB": 4.77,
-      "resolution": "1280×800",
-      "badges": [
-        "Reward 1/1",
-        "双阶段记忆",
-        "红→绿→蓝揭盖"
-      ],
-      "tags": [
-        "记忆",
-        "扣罩",
-        "揭盖",
-        "红绿蓝",
-        "遮挡",
-        "时序",
-        "W09",
-        "cover",
-        "uncover",
-        "memory",
-        "rgb"
-      ]
-    },
-    {
-      "id": "w10_tabletop_swap_two_blocks_with_button",
-      "code": "15",
-      "moduleId": "bimanual-widefov-memory-pack",
-      "moduleName": "宽视野双臂记忆与时序套件（W09–W12）",
-      "caseName": "tabletop-swap-two-blocks-with-button",
-      "title": "借空垫三步交换双块并每步按压确认钮",
-      "summary": "借助中央空置缓冲垫分三步完成左右两枚异色木块位置互换，且每完成一步搬运必须真实按压前端红色机械确认钮（8.18 mm 行程）并完全回弹，严格校验六步因果序列。",
-      "domain": "dexterous",
-      "status": "open",
-      "prNumber": null,
-      "prLabel": "最新双臂 · W10",
-      "featured": false,
-      "src": "media/videos/w10_tabletop_swap_two_blocks_with_button.mp4",
-      "poster": "media/posters/w10_tabletop_swap_two_blocks_with_button.jpg",
-      "durationSec": 27.27,
-      "sizeMB": 3.35,
-      "resolution": "1280×800",
-      "badges": [
-        "Reward 1/1",
-        "6 步因果序列",
-        "3 次机械按键"
-      ],
-      "tags": [
-        "记忆",
-        "交换",
-        "木块",
-        "按钮",
-        "缓冲垫",
-        "时序",
-        "W10",
-        "swap",
-        "blocks",
-        "button",
-        "memory"
-      ]
-    },
-    {
-      "id": "w11_tabletop_swap_two_wooden_tees",
-      "code": "16",
-      "moduleId": "bimanual-widefov-memory-pack",
-      "moduleName": "宽视野双臂记忆与时序套件（W09–W12）",
-      "caseName": "tabletop-swap-two-wooden-tees",
-      "title": "无模板双臂互换两枚木质 T 块原位姿",
-      "summary": "桌面无任何目标轮廓线：双臂接力拾取浅色枫木 T 块与深色嵌绿胡桃木 T 块，跨桌互换位置并凭记忆精确复现对方初始坐标与 SO(2) 朝向（XY ≤ 12 mm，偏航 ≤ 6°）。",
-      "domain": "dexterous",
-      "status": "open",
-      "prNumber": null,
-      "prLabel": "最新双臂 · W11",
-      "featured": false,
-      "src": "media/videos/w11_tabletop_swap_two_wooden_tees.mp4",
-      "poster": "media/posters/w11_tabletop_swap_two_wooden_tees.jpg",
-      "durationSec": 29.03,
-      "sizeMB": 3.33,
-      "resolution": "1280×800",
-      "badges": [
-        "Reward 1/1",
-        "无模板记忆",
-        "精确互换朝向"
-      ],
-      "tags": [
-        "记忆",
-        "互换",
-        "T块",
-        "木块",
-        "朝向",
-        "双臂",
-        "W11",
-        "swap-t",
-        "tee",
-        "memory"
-      ]
-    },
-    {
-      "id": "w12_tabletop_press_buttons_by_number_cards",
-      "code": "17",
-      "moduleId": "bimanual-widefov-memory-pack",
-      "moduleName": "宽视野双臂记忆与时序套件（W09–W12）",
-      "caseName": "tabletop-press-buttons-by-number-cards",
-      "title": "读数字卡按压红键对应次数并按蓝键锁定",
-      "summary": "读取左右立牌印刷数字（左 2、右 3），双臂分别真实按压并释放左红键 2 次、右红键 3 次，最后按下中央蓝色确认键即时锁定判分，严格拒绝早按、漏按与多按。",
-      "domain": "dexterous",
-      "status": "open",
-      "prNumber": null,
-      "prLabel": "最新双臂 · W12",
-      "featured": false,
-      "src": "media/videos/w12_tabletop_press_buttons_by_number_cards.mp4",
-      "poster": "media/posters/w12_tabletop_press_buttons_by_number_cards.jpg",
-      "durationSec": 10.03,
-      "sizeMB": 1.43,
-      "resolution": "1280×800",
-      "badges": [
-        "Reward 1/1",
-        "读卡计数 2/3",
-        "蓝键即时锁定"
-      ],
-      "tags": [
-        "记忆",
-        "数字卡",
-        "按钮",
-        "计数",
-        "红键",
-        "蓝键",
-        "W12",
-        "press",
-        "button",
-        "number",
-        "memory"
-      ]
-    },
-    {
-      "id": "w13_tabletop_deposit_coin_into_bank",
-      "code": "18",
-      "moduleId": "bimanual-widefov-precision-lh-pack",
-      "moduleName": "宽视野双臂精密与长程套件（W13–W16）",
-      "caseName": "tabletop-deposit-coin-into-bank",
-      "title": "左臂扶罐右臂捏硬币投入窄缝存钱罐",
-      "summary": "左臂以 9.36 N 稳固抵持木质透明窗存钱罐，右臂薄边捏取支架上的 32×3.2 mm 金属硬币，精准对准 44×7.5 mm 顶部黄铜狭缝垂直投入，硬币穿过狭缝稳落罐底。",
-      "domain": "dexterous",
-      "status": "open",
-      "prNumber": null,
-      "prLabel": "最新双臂 · W13",
-      "featured": false,
-      "src": "media/videos/w13_tabletop_deposit_coin_into_bank.mp4",
-      "poster": "media/posters/w13_tabletop_deposit_coin_into_bank.jpg",
-      "durationSec": 14.97,
-      "sizeMB": 1.55,
-      "resolution": "1280×800",
-      "badges": [
-        "Reward 1/1",
-        "44×7.5 mm 狭缝",
-        "双臂扶罐投币"
-      ],
-      "tags": [
-        "硬币",
-        "存钱罐",
-        "投币",
-        "狭缝",
-        "精密",
-        "双臂",
-        "W13",
-        "coin",
-        "bank",
-        "deposit",
-        "precision"
-      ]
-    },
-    {
-      "id": "w14_tabletop_handover_insert_and_turn_key",
-      "code": "19",
-      "moduleId": "bimanual-widefov-precision-lh-pack",
-      "moduleName": "宽视野双臂精密与长程套件（W13–W16）",
-      "caseName": "tabletop-handover-insert-and-turn-key",
-      "title": "左臂取钥匙空中双臂交接插孔拧转解锁",
-      "summary": "左臂从绒布托盘拾起黄铜钥匙并在桌面高空与右臂完成 31 帧真实双臂空中交接，右臂调姿将钥匙齿片精准插入锁芯空腔 31.64 mm，顺时针旋转锁芯至 88.79° 解锁。",
-      "domain": "dexterous",
-      "status": "open",
-      "prNumber": null,
-      "prLabel": "最新双臂 · W14",
-      "featured": false,
-      "src": "media/videos/w14_tabletop_handover_insert_and_turn_key.mp4",
-      "poster": "media/posters/w14_tabletop_handover_insert_and_turn_key.jpg",
-      "durationSec": 17.2,
-      "sizeMB": 1.65,
-      "resolution": "1280×800",
-      "badges": [
-        "Reward 1/1",
-        "31 帧空中交接",
-        "拧锁 88.79°"
-      ],
-      "tags": [
-        "钥匙",
-        "锁芯",
-        "空中交接",
-        "插孔",
-        "拧锁",
-        "精密",
-        "双臂",
-        "W14",
-        "key",
-        "handover",
-        "lock",
-        "turn"
-      ]
-    },
-    {
-      "id": "w15_tabletop_play_xylophone_left_to_right",
-      "code": "20",
-      "moduleId": "bimanual-widefov-precision-lh-pack",
-      "moduleName": "宽视野双臂精密与长程套件（W13–W16）",
-      "caseName": "tabletop-play-xylophone-left-to-right",
-      "title": "持木槌从左至右依次敲击七音阶彩虹木琴",
-      "summary": "右臂拾取木槌柄部，悬停跨越 7 音阶彩虹金属音条木琴，严格按从左至右 1→7 顺序逐一轻脆敲击（每枚独立弹簧音条实测下沉 0.66–1.35 mm，零拖刮零手指误触）。",
-      "domain": "dexterous",
-      "status": "open",
-      "prNumber": null,
-      "prLabel": "最新双臂 · W15",
-      "featured": false,
-      "src": "media/videos/w15_tabletop_play_xylophone_left_to_right.mp4",
-      "poster": "media/posters/w15_tabletop_play_xylophone_left_to_right.jpg",
-      "durationSec": 13.63,
-      "sizeMB": 1.66,
-      "resolution": "1280×800",
-      "badges": [
-        "Reward 1/1",
-        "1→7 严格音序",
-        "7 音条独立弹簧"
-      ],
-      "tags": [
-        "木琴",
-        "琴槌",
-        "彩虹",
-        "敲击",
-        "音乐",
-        "精密",
-        "W15",
-        "xylophone",
-        "mallet",
-        "play"
-      ]
-    },
-    {
-      "id": "w16_tabletop_fill_egg_holder_and_close_lid",
-      "code": "21",
-      "moduleId": "bimanual-widefov-precision-lh-pack",
-      "moduleName": "宽视野双臂精密与长程套件（W13–W16）",
-      "caseName": "tabletop-fill-egg-holder-and-close-lid",
-      "title": "四枚农场鸡蛋逐一入凹槽蛋托并合上盖",
-      "summary": "双臂协同将藤编篮中 4 枚拟真农场鸡蛋平稳转移至薄荷绿四格蛋托的 4 个独立凹槽内，待全部落稳后柔和压合铰链盒盖至 -0.135° 完全闭合，双臂退回原点。",
-      "domain": "dexterous",
-      "status": "open",
-      "prNumber": null,
-      "prLabel": "最新双臂 · W16",
-      "featured": false,
-      "src": "media/videos/w16_tabletop_fill_egg_holder_and_close_lid.mp4",
-      "poster": "media/posters/w16_tabletop_fill_egg_holder_and_close_lid.jpg",
-      "durationSec": 34.93,
-      "sizeMB": 4.86,
-      "resolution": "1280×800",
-      "badges": [
-        "Reward 1/1",
-        "4 蛋独立入槽",
-        "铰链盖闭合 -0.1°"
-      ],
-      "tags": [
-        "鸡蛋",
-        "蛋托",
-        "蛋篮",
-        "铰链盖",
-        "长程",
-        "双臂",
-        "W16",
-        "egg",
-        "holder",
-        "basket",
-        "lid"
-      ]
-    },
-    {
       "id": "o_01_tabletop_hang_two_mugs_on_tree",
       "moduleId": "bimanual-widefov-sim",
       "moduleName": "标准工位双臂桌面精细操作",
@@ -1523,7 +1053,7 @@ window.SHOWCASE_DATA = {
         "widefov",
         "#31"
       ],
-      "code": "22"
+      "code": "10"
     },
     {
       "id": "o_02_tabletop_insert_test_tubes_into_rack",
@@ -1562,7 +1092,7 @@ window.SHOWCASE_DATA = {
         "widefov",
         "#31"
       ],
-      "code": "23"
+      "code": "11"
     },
     {
       "id": "o_03_tabletop_push_wooden_tee_to_stencil",
@@ -1600,7 +1130,7 @@ window.SHOWCASE_DATA = {
         "widefov",
         "#31"
       ],
-      "code": "24"
+      "code": "12"
     },
     {
       "id": "o_04_tabletop_stack_three_ceramic_bowls",
@@ -1638,7 +1168,7 @@ window.SHOWCASE_DATA = {
         "widefov",
         "#31"
       ],
-      "code": "25"
+      "code": "13"
     },
     {
       "id": "o_06_desk_memo_dispose_department_route",
@@ -1677,7 +1207,7 @@ window.SHOWCASE_DATA = {
         "routing",
         "#29"
       ],
-      "code": "26"
+      "code": "14"
     },
     {
       "id": "o_07_pantry_bottle_pour_100ml",
@@ -1716,7 +1246,7 @@ window.SHOWCASE_DATA = {
         "tumbler",
         "#29"
       ],
-      "code": "27"
+      "code": "15"
     },
     {
       "id": "o_08_pantry_cabinet_spare_cups_open",
@@ -1753,7 +1283,7 @@ window.SHOWCASE_DATA = {
         "door open",
         "#29"
       ],
-      "code": "28"
+      "code": "16"
     },
     {
       "id": "o_09_pantry_card_match_mug_handle",
@@ -1791,7 +1321,7 @@ window.SHOWCASE_DATA = {
         "square d-loop",
         "#29"
       ],
-      "code": "29"
+      "code": "17"
     },
     {
       "id": "o_10_pantry_fridge_door_rack_load",
@@ -1829,7 +1359,7 @@ window.SHOWCASE_DATA = {
         "bottle",
         "#29"
       ],
-      "code": "30"
+      "code": "18"
     },
     {
       "id": "o_11_pantry_fridge_open_hold",
@@ -1866,7 +1396,7 @@ window.SHOWCASE_DATA = {
         "handle",
         "#29"
       ],
-      "code": "31"
+      "code": "19"
     },
     {
       "id": "o_12_pantry_water_500ml_placement",
@@ -1904,7 +1434,7 @@ window.SHOWCASE_DATA = {
         "beverage",
         "#29"
       ],
-      "code": "32"
+      "code": "20"
     },
     {
       "id": "o_28_copyroom_appliances_showcase",
@@ -1943,7 +1473,7 @@ window.SHOWCASE_DATA = {
         "deli",
         "#20"
       ],
-      "code": "33"
+      "code": "21"
     },
     {
       "id": "o_29_elevator_door_buttons_showcase",
@@ -1984,7 +1514,7 @@ window.SHOWCASE_DATA = {
         "showcase",
         "#19"
       ],
-      "code": "34"
+      "code": "22"
     },
     {
       "id": "o_30_pantry_appliances_showcase",
@@ -2024,7 +1554,7 @@ window.SHOWCASE_DATA = {
         "nespresso",
         "#18"
       ],
-      "code": "35"
+      "code": "23"
     },
     {
       "id": "m_01_board_draw_left_triangle",
@@ -2061,7 +1591,7 @@ window.SHOWCASE_DATA = {
         "draw",
         "#16"
       ],
-      "code": "36"
+      "code": "24"
     },
     {
       "id": "m_02_board_solve_multiplication",
@@ -2097,7 +1627,7 @@ window.SHOWCASE_DATA = {
         "math",
         "#16"
       ],
-      "code": "37"
+      "code": "25"
     },
     {
       "id": "m_03_board_write_animal_word",
@@ -2134,7 +1664,7 @@ window.SHOWCASE_DATA = {
         "dog",
         "#16"
       ],
-      "code": "38"
+      "code": "26"
     },
     {
       "id": "m_04_unbox_mouse",
@@ -2172,7 +1702,7 @@ window.SHOWCASE_DATA = {
         "mouse",
         "#13"
       ],
-      "code": "39"
+      "code": "27"
     },
     {
       "id": "m_05_unbox_selective",
@@ -2209,7 +1739,7 @@ window.SHOWCASE_DATA = {
         "mouse",
         "#13"
       ],
-      "code": "40"
+      "code": "28"
     },
     {
       "id": "m_06_unbox_stapler",
@@ -2246,7 +1776,7 @@ window.SHOWCASE_DATA = {
         "deli",
         "#13"
       ],
-      "code": "41"
+      "code": "29"
     },
     {
       "id": "m_07_pantry_cup_recycle",
@@ -2284,7 +1814,7 @@ window.SHOWCASE_DATA = {
         "recycle",
         "#12"
       ],
-      "code": "42"
+      "code": "30"
     },
     {
       "id": "m_08_cable_plant",
@@ -2321,7 +1851,7 @@ window.SHOWCASE_DATA = {
         "workstation",
         "#11"
       ],
-      "code": "43"
+      "code": "31"
     },
     {
       "id": "m_09_drawer_mouse",
@@ -2358,7 +1888,7 @@ window.SHOWCASE_DATA = {
         "elloven",
         "#11"
       ],
-      "code": "44"
+      "code": "32"
     },
     {
       "id": "m_10_workstation_tidy",
@@ -2395,7 +1925,7 @@ window.SHOWCASE_DATA = {
         "ikea",
         "#11"
       ],
-      "code": "45"
+      "code": "33"
     },
     {
       "id": "m_11_nespresso_brew_espresso",
@@ -2432,7 +1962,7 @@ window.SHOWCASE_DATA = {
         "brew",
         "#10"
       ],
-      "code": "46"
+      "code": "34"
     },
     {
       "id": "m_12_pantry_sparkling_slot",
@@ -2468,7 +1998,7 @@ window.SHOWCASE_DATA = {
         "shelf",
         "#10"
       ],
-      "code": "47"
+      "code": "35"
     },
     {
       "id": "m_13_pantry_upright_slim_can",
@@ -2503,7 +2033,7 @@ window.SHOWCASE_DATA = {
         "upright",
         "#10"
       ],
-      "code": "48"
+      "code": "36"
     },
     {
       "id": "m_14_shelf_rear_tea_extract",
@@ -2539,7 +2069,7 @@ window.SHOWCASE_DATA = {
         "shelf",
         "#10"
       ],
-      "code": "49"
+      "code": "37"
     },
     {
       "id": "m_15_erase_left_column",
@@ -2574,7 +2104,7 @@ window.SHOWCASE_DATA = {
         "erase",
         "#9"
       ],
-      "code": "50"
+      "code": "38"
     },
     {
       "id": "m_16_wipe_coffee",
@@ -2610,7 +2140,7 @@ window.SHOWCASE_DATA = {
         "cleaning",
         "#9"
       ],
-      "code": "51"
+      "code": "39"
     },
     {
       "id": "m_17_dc_plug_monitor_a",
@@ -2646,7 +2176,7 @@ window.SHOWCASE_DATA = {
         "repair",
         "#8"
       ],
-      "code": "52"
+      "code": "40"
     },
     {
       "id": "m_18_dc_replace_faulty_a",
@@ -2682,7 +2212,7 @@ window.SHOWCASE_DATA = {
         "repair",
         "#8"
       ],
-      "code": "53"
+      "code": "41"
     },
     {
       "id": "m_19_dc_unplug_monitor_b",
@@ -2718,7 +2248,7 @@ window.SHOWCASE_DATA = {
         "repair",
         "#8"
       ],
-      "code": "54"
+      "code": "42"
     },
     {
       "id": "m_20_deli_badge_tray",
@@ -2756,7 +2286,7 @@ window.SHOWCASE_DATA = {
         "paper",
         "#7"
       ],
-      "code": "55"
+      "code": "43"
     },
     {
       "id": "m_21_hdmi_pc_to_switcher",
@@ -2793,7 +2323,7 @@ window.SHOWCASE_DATA = {
         "cable",
         "#6"
       ],
-      "code": "56"
+      "code": "44"
     },
     {
       "id": "m_22_usbc_dock_video_port",
@@ -2830,7 +2360,7 @@ window.SHOWCASE_DATA = {
         "video",
         "#6"
       ],
-      "code": "57"
+      "code": "45"
     },
     {
       "id": "m_23_pack_powerbank",
@@ -2872,7 +2402,7 @@ window.SHOWCASE_DATA = {
         "#17",
         "背包"
       ],
-      "code": "58"
+      "code": "46"
     },
     {
       "id": "m_24_pack_stationery",
@@ -2914,7 +2444,7 @@ window.SHOWCASE_DATA = {
         "背包",
         "挂件"
       ],
-      "code": "59"
+      "code": "47"
     },
     {
       "id": "m_25_pack_thermos",
@@ -2955,7 +2485,7 @@ window.SHOWCASE_DATA = {
         "背包",
         "挂件"
       ],
-      "code": "60"
+      "code": "48"
     },
     {
       "id": "m_26_deli_filing",
@@ -2993,7 +2523,7 @@ window.SHOWCASE_DATA = {
         "shelf",
         "#4"
       ],
-      "code": "61"
+      "code": "49"
     },
     {
       "id": "m_27_rj45_c05",
@@ -3031,7 +2561,7 @@ window.SHOWCASE_DATA = {
         "#3",
         "网口"
       ],
-      "code": "62"
+      "code": "50"
     },
     {
       "id": "m_28_rj45_c06",
@@ -3068,7 +2598,7 @@ window.SHOWCASE_DATA = {
         "#3",
         "网口"
       ],
-      "code": "63"
+      "code": "51"
     },
     {
       "id": "m_29_rj45_c10",
@@ -3106,7 +2636,7 @@ window.SHOWCASE_DATA = {
         "#3",
         "网口"
       ],
-      "code": "64"
+      "code": "52"
     },
     {
       "id": "m_30_toolbox_open_retrieve",
@@ -3143,7 +2673,7 @@ window.SHOWCASE_DATA = {
         "screwdriver",
         "#2"
       ],
-      "code": "65"
+      "code": "53"
     },
     {
       "id": "m_31_toolbox_stow_lock",
@@ -3179,7 +2709,7 @@ window.SHOWCASE_DATA = {
         "lock",
         "#2"
       ],
-      "code": "66"
+      "code": "54"
     },
     {
       "id": "m_32_o02_keyboard_align_mat",
@@ -3215,7 +2745,7 @@ window.SHOWCASE_DATA = {
         "align",
         "#1"
       ],
-      "code": "67"
+      "code": "55"
     },
     {
       "id": "m_33_p02_lamp_unfold_detent2",
@@ -3252,7 +2782,7 @@ window.SHOWCASE_DATA = {
         "unfold",
         "#1"
       ],
-      "code": "68"
+      "code": "56"
     },
     {
       "id": "m_34_p03_keyboard_press_esc",
@@ -3289,7 +2819,7 @@ window.SHOWCASE_DATA = {
         "press",
         "#1"
       ],
-      "code": "69"
+      "code": "57"
     }
   ]
 };
