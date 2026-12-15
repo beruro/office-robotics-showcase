@@ -1,14 +1,14 @@
 window.SHOWCASE_DATA = {
   "title": "Office Robotics · 双臂具身操作仿真展厅",
-  "subtitle": "69 段物理闭环实渲 · 26 组任务模块 · 办公 / 茶水 / 机房 / 文印 / 双臂工具",
+  "subtitle": "75 段物理闭环实渲 · 27 组任务模块 · 办公 / 茶水 / 机房 / 文印 / 双臂工具",
   "stats": [
     {
       "label": "实渲视频",
-      "value": "69 段"
+      "value": "75 段"
     },
     {
       "label": "任务模块",
-      "value": "26 组"
+      "value": "27 组"
     },
     {
       "label": "覆盖领域",
@@ -423,6 +423,38 @@ window.SHOWCASE_DATA = {
           "src": "media/images/hammer_locked_overview.jpg",
           "title": "固定双机位（主视角 + 顶视画中画）四阶段闭环验收总览",
           "caption": "20.0 mm 标准台面间隙固定机位下，从初始静置、提锤扶木、多钉旋转甩腕敲击到 949 帧（18.98 s）高举稳态收尾（Reward = 1）全流程。"
+        }
+      ]
+    },
+    {
+      "id": "arx5-canonical-suite",
+      "name": "原厂双臂 ARX5 标准工位基准集",
+      "tagline": "20 mm 固定桌缝统一机位换装原厂 ARX X5A 双臂，覆盖叠瓷碗、镂空杯柄挂架、推 T 块、开冷柜、选水与 100 mL 控量倒水",
+      "domain": "dexterous",
+      "status": "merged",
+      "prNumber": 39,
+      "prLabel": "PR #39 · 已合并",
+      "featured": false,
+      "gallery": [
+        {
+          "src": "media/images/arx5_platforms_comparison.jpg",
+          "title": "统一 20.0 mm 桌缝标准工位 6 本体同机位同镜头对比（Dual Panda / Dual ARX X5A / ALOHA 2 / ALOHA Mini / Single Panda / Single ARX X5A）",
+          "caption": "六种上游原厂机械臂本体在同一 0.720 m 后侧底座台、20.0 mm 空气桌缝与比特级锁定双镜头（cam_diff = 0）下零穿透静置对齐。"
+        },
+        {
+          "src": "media/images/arx5_bimanual_overview.jpg",
+          "title": "原厂双臂 ARX X5A 桌面协同三任务四阶段闭环（叠三碗 / 挂双杯 / 推 T 块）",
+          "caption": "50 Hz 纯平行滑块夹爪接触闭环下完成三层真中空瓷碗同心叠放（偏差 ≤ 0.69 mm）、镂空 D 柄双杯穿挂木架与枫木 T 块 1.02 mm / 0.02° 精准入模。"
+        },
+        {
+          "src": "media/images/arx5_pantry_overview.jpg",
+          "title": "原厂双臂 ARX X5A 茶水间冷柜拉门、500 mL 选水与 100 mL 定量倒水四阶段闭环",
+          "caption": "双臂 ARX5 在统一标准工位上完成冷柜拉门 83.3° 稳态驻留、多规格饮品精准选瓶及 106.25 mL 零外溢定量倒水归垫。"
+        },
+        {
+          "src": "media/images/collision_audit_repaired_after.jpg",
+          "title": "全仓碰撞模型与中空空腔射线审计修复对照（25 组模块 158 → 0 实体缺陷清零 · PR #38）",
+          "caption": "逐毫米六向正交射线与三维凸包复验：保温杯 140 mm 中空内胆、鼠标拇指凹翼、30 窗镂空档案架、无悬浮笼扫码枪、1:1 羊角锤握把、镂空杯柄与四柱开放试管架全部打通。"
         }
       ]
     },
@@ -1047,8 +1079,211 @@ window.SHOWCASE_DATA = {
       "code": "09"
     },
     {
+      "id": "arx5_01_stack_three_ceramic_bowls",
+      "moduleId": "arx5-canonical-suite",
+      "moduleName": "原厂双臂 ARX5 标准工位基准集",
+      "caseName": "arx5-stack-three-ceramic-bowls",
+      "title": "ARX5 双臂同心叠放三层釉面瓷碗",
+      "summary": "两台原厂 ARX X5A 6 轴机械臂协同操作大、中、小三只真中空分解釉面瓷碗，依次叠放于中央竹垫，最终同心偏差仅 0.33–0.69 mm，倾角 ≤ 0.001°。",
+      "domain": "dexterous",
+      "status": "merged",
+      "prNumber": 39,
+      "prLabel": "PR #39 · 已合并",
+      "featured": false,
+      "src": "media/videos/arx5_01_stack_three_ceramic_bowls.mp4",
+      "poster": "media/posters/arx5_01_stack_three_ceramic_bowls.jpg",
+      "durationSec": 26.13,
+      "sizeMB": 1.48,
+      "resolution": "1280×800",
+      "badges": [
+        "Reward 1/1",
+        "ARX X5A 双臂",
+        "同心 ≤0.69 mm",
+        "7/7 反例全拒"
+      ],
+      "tags": [
+        "ARX5",
+        "ARX X5A",
+        "双臂操作",
+        "叠碗",
+        "中空碰撞",
+        "标准工位",
+        "arx5-stack-three-ceramic-bowls"
+      ],
+      "code": "10"
+    },
+    {
+      "id": "arx5_02_hang_two_mugs_on_tree",
+      "moduleId": "arx5-canonical-suite",
+      "moduleName": "原厂双臂 ARX5 标准工位基准集",
+      "caseName": "arx5-hang-two-mugs-on-tree",
+      "title": "ARX5 双臂将双色镂空杯柄马克杯挂上木架",
+      "summary": "双臂 ARX X5A 利用 88.8 mm 原厂平行夹爪分别抓取陶土红与深海蓝马克杯，将真实三维镂空 D 型杯柄精准穿入 14° 上倾榉木挂杆并悬空稳态驻留。",
+      "domain": "dexterous",
+      "status": "merged",
+      "prNumber": 39,
+      "prLabel": "PR #39 · 已合并",
+      "featured": false,
+      "src": "media/videos/arx5_02_hang_two_mugs_on_tree.mp4",
+      "poster": "media/posters/arx5_02_hang_two_mugs_on_tree.jpg",
+      "durationSec": 15.4,
+      "sizeMB": 0.89,
+      "resolution": "1280×800",
+      "badges": [
+        "Reward 1/1",
+        "ARX X5A 双臂",
+        "3D 镂空穿柄",
+        "7/7 反例全拒"
+      ],
+      "tags": [
+        "ARX5",
+        "ARX X5A",
+        "双臂操作",
+        "挂杯子",
+        "马克杯",
+        "镂空杯柄",
+        "arx5-hang-two-mugs-on-tree"
+      ],
+      "code": "11"
+    },
+    {
+      "id": "arx5_03_push_wooden_tee_to_stencil",
+      "moduleId": "arx5-canonical-suite",
+      "moduleName": "原厂双臂 ARX5 标准工位基准集",
+      "caseName": "arx5-push-wooden-tee-to-stencil",
+      "title": "ARX5 双臂协同推对齐枫木 T 块入模",
+      "summary": "左右两台 ARX X5A 以纯物理接触双臂协同推转桌面枫木 T 字块（峰值接触力 25.87 N），对准绿色 T 型靶区，最终位置误差 1.02 mm、航向误差 0.02°。",
+      "domain": "dexterous",
+      "status": "merged",
+      "prNumber": 39,
+      "prLabel": "PR #39 · 已合并",
+      "featured": false,
+      "src": "media/videos/arx5_03_push_wooden_tee_to_stencil.mp4",
+      "poster": "media/posters/arx5_03_push_wooden_tee_to_stencil.jpg",
+      "durationSec": 14.17,
+      "sizeMB": 1.01,
+      "resolution": "1280×800",
+      "badges": [
+        "Reward 1/1",
+        "ARX X5A 双臂",
+        "1.02 mm · 0.02°",
+        "8/8 反例全拒"
+      ],
+      "tags": [
+        "ARX5",
+        "ARX X5A",
+        "双臂操作",
+        "推T块",
+        "非抓取操作",
+        "arx5-push-wooden-tee-to-stencil"
+      ],
+      "code": "12"
+    },
+    {
+      "id": "arx5_04_pantry_fridge_open_hold",
+      "moduleId": "arx5-canonical-suite",
+      "moduleName": "原厂双臂 ARX5 标准工位基准集",
+      "caseName": "arx5-pantry-fridge-open-hold",
+      "title": "ARX5 拉开茶水间迷你冷柜门并稳态保持",
+      "summary": "原厂 ARX X5A 跨 20 mm 标准桌缝探入冷柜 D 型拉手，克服磁吸门封阻力拉门至 83.3°（> 71.6° 阈值），松手撤离后零回弹，柜体位移仅 3.11 mm。",
+      "domain": "pantry",
+      "status": "merged",
+      "prNumber": 39,
+      "prLabel": "PR #39 · 已合并",
+      "featured": false,
+      "src": "media/videos/arx5_04_pantry_fridge_open_hold.mp4",
+      "poster": "media/posters/arx5_04_pantry_fridge_open_hold.jpg",
+      "durationSec": 12.13,
+      "sizeMB": 0.63,
+      "resolution": "1280×800",
+      "badges": [
+        "Reward 1/1",
+        "ARX X5A 双臂",
+        "开角 83.3°",
+        "8/8 反例全拒"
+      ],
+      "tags": [
+        "ARX5",
+        "ARX X5A",
+        "冷柜",
+        "冰箱开门",
+        "茶水间",
+        "铰链机构",
+        "arx5-pantry-fridge-open-hold"
+      ],
+      "code": "13"
+    },
+    {
+      "id": "arx5_05_pantry_water_500ml_placement",
+      "moduleId": "arx5-canonical-suite",
+      "moduleName": "原厂双臂 ARX5 标准工位基准集",
+      "caseName": "arx5-pantry-water-500ml-placement",
+      "title": "ARX5 多规格饮品识别选取 500 mL 矿泉水",
+      "summary": "面对 330 mL 小瓶水、500 mL 矿泉水、500 mL 茶饮与 250 mL 细长罐混排阵容，ARX X5A 精准抓取目标 500 mL 水瓶竖直放上杯垫（三件干扰瓶 0.0 mm 零触碰）。",
+      "domain": "pantry",
+      "status": "merged",
+      "prNumber": 39,
+      "prLabel": "PR #39 · 已合并",
+      "featured": false,
+      "src": "media/videos/arx5_05_pantry_water_500ml_placement.mp4",
+      "poster": "media/posters/arx5_05_pantry_water_500ml_placement.jpg",
+      "durationSec": 9.97,
+      "sizeMB": 0.63,
+      "resolution": "1280×800",
+      "badges": [
+        "Reward 1/1",
+        "ARX X5A 双臂",
+        "干扰瓶 0 位移",
+        "8/8 反例全拒"
+      ],
+      "tags": [
+        "ARX5",
+        "ARX X5A",
+        "选水瓶",
+        "500mL",
+        "茶水间",
+        "视觉辨识",
+        "arx5-pantry-water-500ml-placement"
+      ],
+      "code": "14"
+    },
+    {
+      "id": "arx5_06_pantry_bottle_pour_100ml",
+      "moduleId": "arx5-canonical-suite",
+      "moduleName": "原厂双臂 ARX5 标准工位基准集",
+      "caseName": "arx5-pantry-bottle-pour-100ml",
+      "title": "ARX5 定量倾倒 100 mL 饮用水并竖直归垫",
+      "summary": "ARX X5A 抓取开盖水瓶向真实中空玻璃杯倾倒 17 颗标定水珠（106.25 mL，外溢 0 滴），随后将水瓶平稳扶正放回软木杯垫（归位倾角 0.001°）。",
+      "domain": "pantry",
+      "status": "merged",
+      "prNumber": 39,
+      "prLabel": "PR #39 · 已合并",
+      "featured": false,
+      "src": "media/videos/arx5_06_pantry_bottle_pour_100ml.mp4",
+      "poster": "media/posters/arx5_06_pantry_bottle_pour_100ml.jpg",
+      "durationSec": 13.33,
+      "sizeMB": 0.86,
+      "resolution": "1280×800",
+      "badges": [
+        "Reward 1/1",
+        "ARX X5A 双臂",
+        "106.25 mL · 0 外溢",
+        "8/8 反例全拒"
+      ],
+      "tags": [
+        "ARX5",
+        "ARX X5A",
+        "倒水",
+        "定量倾倒",
+        "流体微粒",
+        "茶水间",
+        "arx5-pantry-bottle-pour-100ml"
+      ],
+      "code": "15"
+    },
+    {
       "id": "w05_tabletop_sort_nesting_dolls_by_size",
-      "code": "10",
+      "code": "16",
       "moduleId": "bimanual-widefov-gen-pack",
       "moduleName": "标准工位双臂泛化套件（W05–W08）",
       "caseName": "tabletop-sort-nesting-dolls-by-size",
@@ -1082,7 +1317,7 @@ window.SHOWCASE_DATA = {
     },
     {
       "id": "w06_tabletop_make_two_slices_toast",
-      "code": "11",
+      "code": "17",
       "moduleId": "bimanual-widefov-gen-pack",
       "moduleName": "标准工位双臂泛化套件（W05–W08）",
       "caseName": "tabletop-make-two-slices-toast",
@@ -1116,7 +1351,7 @@ window.SHOWCASE_DATA = {
     },
     {
       "id": "w07_tabletop_arrange_largest_number",
-      "code": "12",
+      "code": "18",
       "moduleId": "bimanual-widefov-gen-pack",
       "moduleName": "标准工位双臂泛化套件（W05–W08）",
       "caseName": "tabletop-arrange-largest-number",
@@ -1151,7 +1386,7 @@ window.SHOWCASE_DATA = {
     },
     {
       "id": "w08_tabletop_pack_four_objects_facing_left",
-      "code": "13",
+      "code": "19",
       "moduleId": "bimanual-widefov-gen-pack",
       "moduleName": "标准工位双臂泛化套件（W05–W08）",
       "caseName": "tabletop-pack-four-objects-facing-left",
@@ -1185,7 +1420,7 @@ window.SHOWCASE_DATA = {
     },
     {
       "id": "w09_tabletop_cover_and_uncover_colored_blocks",
-      "code": "14",
+      "code": "20",
       "moduleId": "bimanual-widefov-memory-pack",
       "moduleName": "标准工位双臂记忆与时序套件（W09–W12）",
       "caseName": "tabletop-cover-and-uncover-colored-blocks",
@@ -1220,7 +1455,7 @@ window.SHOWCASE_DATA = {
     },
     {
       "id": "w10_tabletop_swap_two_blocks_with_button",
-      "code": "15",
+      "code": "21",
       "moduleId": "bimanual-widefov-memory-pack",
       "moduleName": "标准工位双臂记忆与时序套件（W09–W12）",
       "caseName": "tabletop-swap-two-blocks-with-button",
@@ -1255,7 +1490,7 @@ window.SHOWCASE_DATA = {
     },
     {
       "id": "w11_tabletop_swap_two_wooden_tees",
-      "code": "16",
+      "code": "22",
       "moduleId": "bimanual-widefov-memory-pack",
       "moduleName": "标准工位双臂记忆与时序套件（W09–W12）",
       "caseName": "tabletop-swap-two-wooden-tees",
@@ -1289,7 +1524,7 @@ window.SHOWCASE_DATA = {
     },
     {
       "id": "w12_tabletop_press_buttons_by_number_cards",
-      "code": "17",
+      "code": "23",
       "moduleId": "bimanual-widefov-memory-pack",
       "moduleName": "标准工位双臂记忆与时序套件（W09–W12）",
       "caseName": "tabletop-press-buttons-by-number-cards",
@@ -1323,7 +1558,7 @@ window.SHOWCASE_DATA = {
     },
     {
       "id": "w13_tabletop_deposit_coin_into_bank",
-      "code": "18",
+      "code": "24",
       "moduleId": "bimanual-widefov-precision-lh-pack",
       "moduleName": "标准工位双臂精密与长程套件（W13–W16）",
       "caseName": "tabletop-deposit-coin-into-bank",
@@ -1358,7 +1593,7 @@ window.SHOWCASE_DATA = {
     },
     {
       "id": "w14_tabletop_handover_insert_and_turn_key",
-      "code": "19",
+      "code": "25",
       "moduleId": "bimanual-widefov-precision-lh-pack",
       "moduleName": "标准工位双臂精密与长程套件（W13–W16）",
       "caseName": "tabletop-handover-insert-and-turn-key",
@@ -1393,7 +1628,7 @@ window.SHOWCASE_DATA = {
     },
     {
       "id": "w15_tabletop_play_xylophone_left_to_right",
-      "code": "20",
+      "code": "26",
       "moduleId": "bimanual-widefov-precision-lh-pack",
       "moduleName": "标准工位双臂精密与长程套件（W13–W16）",
       "caseName": "tabletop-play-xylophone-left-to-right",
@@ -1428,7 +1663,7 @@ window.SHOWCASE_DATA = {
     },
     {
       "id": "w16_tabletop_fill_egg_holder_and_close_lid",
-      "code": "21",
+      "code": "27",
       "moduleId": "bimanual-widefov-precision-lh-pack",
       "moduleName": "标准工位双臂精密与长程套件（W13–W16）",
       "caseName": "tabletop-fill-egg-holder-and-close-lid",
@@ -1498,7 +1733,7 @@ window.SHOWCASE_DATA = {
         "widefov",
         "#31"
       ],
-      "code": "22"
+      "code": "28"
     },
     {
       "id": "o_02_tabletop_insert_test_tubes_into_rack",
@@ -1537,7 +1772,7 @@ window.SHOWCASE_DATA = {
         "widefov",
         "#31"
       ],
-      "code": "23"
+      "code": "29"
     },
     {
       "id": "o_03_tabletop_push_wooden_tee_to_stencil",
@@ -1575,7 +1810,7 @@ window.SHOWCASE_DATA = {
         "widefov",
         "#31"
       ],
-      "code": "24"
+      "code": "30"
     },
     {
       "id": "o_04_tabletop_stack_three_ceramic_bowls",
@@ -1613,7 +1848,7 @@ window.SHOWCASE_DATA = {
         "widefov",
         "#31"
       ],
-      "code": "25"
+      "code": "31"
     },
     {
       "id": "o_06_desk_memo_dispose_department_route",
@@ -1652,7 +1887,7 @@ window.SHOWCASE_DATA = {
         "routing",
         "#29"
       ],
-      "code": "26"
+      "code": "32"
     },
     {
       "id": "o_07_pantry_bottle_pour_100ml",
@@ -1691,7 +1926,7 @@ window.SHOWCASE_DATA = {
         "tumbler",
         "#29"
       ],
-      "code": "27"
+      "code": "33"
     },
     {
       "id": "o_08_pantry_cabinet_spare_cups_open",
@@ -1728,7 +1963,7 @@ window.SHOWCASE_DATA = {
         "door open",
         "#29"
       ],
-      "code": "28"
+      "code": "34"
     },
     {
       "id": "o_09_pantry_card_match_mug_handle",
@@ -1766,7 +2001,7 @@ window.SHOWCASE_DATA = {
         "square d-loop",
         "#29"
       ],
-      "code": "29"
+      "code": "35"
     },
     {
       "id": "o_10_pantry_fridge_door_rack_load",
@@ -1804,7 +2039,7 @@ window.SHOWCASE_DATA = {
         "bottle",
         "#29"
       ],
-      "code": "30"
+      "code": "36"
     },
     {
       "id": "o_11_pantry_fridge_open_hold",
@@ -1841,7 +2076,7 @@ window.SHOWCASE_DATA = {
         "handle",
         "#29"
       ],
-      "code": "31"
+      "code": "37"
     },
     {
       "id": "o_12_pantry_water_500ml_placement",
@@ -1879,7 +2114,7 @@ window.SHOWCASE_DATA = {
         "beverage",
         "#29"
       ],
-      "code": "32"
+      "code": "38"
     },
     {
       "id": "o_28_copyroom_appliances_showcase",
@@ -1918,7 +2153,7 @@ window.SHOWCASE_DATA = {
         "deli",
         "#20"
       ],
-      "code": "33"
+      "code": "39"
     },
     {
       "id": "o_29_elevator_door_buttons_showcase",
@@ -1959,7 +2194,7 @@ window.SHOWCASE_DATA = {
         "showcase",
         "#19"
       ],
-      "code": "34"
+      "code": "40"
     },
     {
       "id": "o_30_pantry_appliances_showcase",
@@ -1999,7 +2234,7 @@ window.SHOWCASE_DATA = {
         "nespresso",
         "#18"
       ],
-      "code": "35"
+      "code": "41"
     },
     {
       "id": "m_01_board_draw_left_triangle",
@@ -2036,7 +2271,7 @@ window.SHOWCASE_DATA = {
         "draw",
         "#16"
       ],
-      "code": "36"
+      "code": "42"
     },
     {
       "id": "m_02_board_solve_multiplication",
@@ -2072,7 +2307,7 @@ window.SHOWCASE_DATA = {
         "math",
         "#16"
       ],
-      "code": "37"
+      "code": "43"
     },
     {
       "id": "m_03_board_write_animal_word",
@@ -2109,7 +2344,7 @@ window.SHOWCASE_DATA = {
         "dog",
         "#16"
       ],
-      "code": "38"
+      "code": "44"
     },
     {
       "id": "m_04_unbox_mouse",
@@ -2147,7 +2382,7 @@ window.SHOWCASE_DATA = {
         "mouse",
         "#13"
       ],
-      "code": "39"
+      "code": "45"
     },
     {
       "id": "m_05_unbox_selective",
@@ -2184,7 +2419,7 @@ window.SHOWCASE_DATA = {
         "mouse",
         "#13"
       ],
-      "code": "40"
+      "code": "46"
     },
     {
       "id": "m_06_unbox_stapler",
@@ -2221,7 +2456,7 @@ window.SHOWCASE_DATA = {
         "deli",
         "#13"
       ],
-      "code": "41"
+      "code": "47"
     },
     {
       "id": "m_07_pantry_cup_recycle",
@@ -2259,7 +2494,7 @@ window.SHOWCASE_DATA = {
         "recycle",
         "#12"
       ],
-      "code": "42"
+      "code": "48"
     },
     {
       "id": "m_08_cable_plant",
@@ -2296,7 +2531,7 @@ window.SHOWCASE_DATA = {
         "workstation",
         "#11"
       ],
-      "code": "43"
+      "code": "49"
     },
     {
       "id": "m_09_drawer_mouse",
@@ -2333,7 +2568,7 @@ window.SHOWCASE_DATA = {
         "elloven",
         "#11"
       ],
-      "code": "44"
+      "code": "50"
     },
     {
       "id": "m_10_workstation_tidy",
@@ -2370,7 +2605,7 @@ window.SHOWCASE_DATA = {
         "ikea",
         "#11"
       ],
-      "code": "45"
+      "code": "51"
     },
     {
       "id": "m_11_nespresso_brew_espresso",
@@ -2407,7 +2642,7 @@ window.SHOWCASE_DATA = {
         "brew",
         "#10"
       ],
-      "code": "46"
+      "code": "52"
     },
     {
       "id": "m_12_pantry_sparkling_slot",
@@ -2443,7 +2678,7 @@ window.SHOWCASE_DATA = {
         "shelf",
         "#10"
       ],
-      "code": "47"
+      "code": "53"
     },
     {
       "id": "m_13_pantry_upright_slim_can",
@@ -2478,7 +2713,7 @@ window.SHOWCASE_DATA = {
         "upright",
         "#10"
       ],
-      "code": "48"
+      "code": "54"
     },
     {
       "id": "m_14_shelf_rear_tea_extract",
@@ -2514,7 +2749,7 @@ window.SHOWCASE_DATA = {
         "shelf",
         "#10"
       ],
-      "code": "49"
+      "code": "55"
     },
     {
       "id": "m_15_erase_left_column",
@@ -2549,7 +2784,7 @@ window.SHOWCASE_DATA = {
         "erase",
         "#9"
       ],
-      "code": "50"
+      "code": "56"
     },
     {
       "id": "m_16_wipe_coffee",
@@ -2585,7 +2820,7 @@ window.SHOWCASE_DATA = {
         "cleaning",
         "#9"
       ],
-      "code": "51"
+      "code": "57"
     },
     {
       "id": "m_17_dc_plug_monitor_a",
@@ -2621,7 +2856,7 @@ window.SHOWCASE_DATA = {
         "repair",
         "#8"
       ],
-      "code": "52"
+      "code": "58"
     },
     {
       "id": "m_18_dc_replace_faulty_a",
@@ -2657,7 +2892,7 @@ window.SHOWCASE_DATA = {
         "repair",
         "#8"
       ],
-      "code": "53"
+      "code": "59"
     },
     {
       "id": "m_19_dc_unplug_monitor_b",
@@ -2693,7 +2928,7 @@ window.SHOWCASE_DATA = {
         "repair",
         "#8"
       ],
-      "code": "54"
+      "code": "60"
     },
     {
       "id": "m_20_deli_badge_tray",
@@ -2731,7 +2966,7 @@ window.SHOWCASE_DATA = {
         "paper",
         "#7"
       ],
-      "code": "55"
+      "code": "61"
     },
     {
       "id": "m_21_hdmi_pc_to_switcher",
@@ -2768,7 +3003,7 @@ window.SHOWCASE_DATA = {
         "cable",
         "#6"
       ],
-      "code": "56"
+      "code": "62"
     },
     {
       "id": "m_22_usbc_dock_video_port",
@@ -2805,7 +3040,7 @@ window.SHOWCASE_DATA = {
         "video",
         "#6"
       ],
-      "code": "57"
+      "code": "63"
     },
     {
       "id": "m_23_pack_powerbank",
@@ -2847,7 +3082,7 @@ window.SHOWCASE_DATA = {
         "#17",
         "背包"
       ],
-      "code": "58"
+      "code": "64"
     },
     {
       "id": "m_24_pack_stationery",
@@ -2889,7 +3124,7 @@ window.SHOWCASE_DATA = {
         "背包",
         "挂件"
       ],
-      "code": "59"
+      "code": "65"
     },
     {
       "id": "m_25_pack_thermos",
@@ -2930,7 +3165,7 @@ window.SHOWCASE_DATA = {
         "背包",
         "挂件"
       ],
-      "code": "60"
+      "code": "66"
     },
     {
       "id": "m_26_deli_filing",
@@ -2968,7 +3203,7 @@ window.SHOWCASE_DATA = {
         "shelf",
         "#4"
       ],
-      "code": "61"
+      "code": "67"
     },
     {
       "id": "m_27_rj45_c05",
@@ -3006,7 +3241,7 @@ window.SHOWCASE_DATA = {
         "#3",
         "网口"
       ],
-      "code": "62"
+      "code": "68"
     },
     {
       "id": "m_28_rj45_c06",
@@ -3043,7 +3278,7 @@ window.SHOWCASE_DATA = {
         "#3",
         "网口"
       ],
-      "code": "63"
+      "code": "69"
     },
     {
       "id": "m_29_rj45_c10",
@@ -3081,7 +3316,7 @@ window.SHOWCASE_DATA = {
         "#3",
         "网口"
       ],
-      "code": "64"
+      "code": "70"
     },
     {
       "id": "m_30_toolbox_open_retrieve",
@@ -3118,7 +3353,7 @@ window.SHOWCASE_DATA = {
         "screwdriver",
         "#2"
       ],
-      "code": "65"
+      "code": "71"
     },
     {
       "id": "m_31_toolbox_stow_lock",
@@ -3154,7 +3389,7 @@ window.SHOWCASE_DATA = {
         "lock",
         "#2"
       ],
-      "code": "66"
+      "code": "72"
     },
     {
       "id": "m_32_o02_keyboard_align_mat",
@@ -3190,7 +3425,7 @@ window.SHOWCASE_DATA = {
         "align",
         "#1"
       ],
-      "code": "67"
+      "code": "73"
     },
     {
       "id": "m_33_p02_lamp_unfold_detent2",
@@ -3227,7 +3462,7 @@ window.SHOWCASE_DATA = {
         "unfold",
         "#1"
       ],
-      "code": "68"
+      "code": "74"
     },
     {
       "id": "m_34_p03_keyboard_press_esc",
@@ -3264,7 +3499,7 @@ window.SHOWCASE_DATA = {
         "press",
         "#1"
       ],
-      "code": "69"
+      "code": "75"
     }
   ]
 };
