@@ -985,6 +985,10 @@ input:focus-visible,
   gap: 12px;
 }
 
+.spotlight-grid[data-count="4"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .spotlight-card {
   appearance: none;
   text-align: left;
@@ -3114,8 +3118,9 @@ input:focus-visible,
     margin-left: auto;
   }
 
-  .spotlight-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .spotlight-grid,
+  .spotlight-grid[data-count="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -3131,7 +3136,8 @@ input:focus-visible,
     display: none !important;
   }
 
-  .spotlight-grid {
+  .spotlight-grid,
+  .spotlight-grid[data-count="4"] {
     grid-template-columns: minmax(0, 1fr);
   }
 

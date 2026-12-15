@@ -1194,6 +1194,7 @@
     strip.appendChild(head);
 
     const grid = el("div", "spotlight-grid");
+    grid.setAttribute("data-count", String(suites.length));
     suites.forEach(function (suite) {
       const card = el("button", "spotlight-card");
       card.type = "button";
@@ -1722,8 +1723,8 @@
             compGrid.appendChild(
               createComparisonCard({
                 src: suite.refImage,
-                labelZh: "实拍参考图",
-                labelEn: "REAL REFERENCE",
+                labelZh: suite.refLabelZh || "实拍参考图",
+                labelEn: suite.refLabelEn || "REAL REFERENCE",
                 caption: suite.refCaption || "",
                 isSim: false,
                 lightboxItems: lightboxItems,
@@ -1737,7 +1738,7 @@
             const circle = el("div", "compare-connector__circle");
             circle.appendChild(iconArrowRight());
             connector.appendChild(circle);
-            connector.appendChild(el("span", "compare-connector__label", "1:1 还原"));
+            connector.appendChild(el("span", "compare-connector__label", suite.connectorLabel || "1:1 还原"));
             compGrid.appendChild(connector);
           }
 

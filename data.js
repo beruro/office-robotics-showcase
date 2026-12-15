@@ -16,7 +16,7 @@ window.SHOWCASE_DATA = {
     },
     {
       "label": "1:1 实拍对照",
-      "value": "3 组精选"
+      "value": "4 组精选"
     }
   ],
   "domains": [
@@ -282,6 +282,80 @@ window.SHOWCASE_DATA = {
         "07_oil_pour_bowl",
         "08_oil_pour_skillet"
       ]
+    },
+    {
+      "id": "hammer",
+      "index": "04",
+      "moduleId": "carpenter-hammer-three-nails",
+      "name": "双臂木工挥锤钉三钉",
+      "slug": "carpenter-hammer-three-nails",
+      "tagline": "左臂抵木稳固、三拍近端带动远端甩腕鞭打（+35.8° 蓄力 → 3.89 rad/s 甩腕）与三钉 0.00 mm 齐平",
+      "description": "1:1 建模 16 oz（0.443 kg）锻钢羊角锤（减震双色橡胶手柄、北美山核桃木锤柄、Ø32 mm 锻打锤面与分叉羊角）、榉木双立柱托架，以及钢压板夹持的 240 × 110 × 52 mm 冷杉木块与三枚预钉镀锌网格平头圆钉（初始外露 24 / 27 / 30 mm，纯原生 MuJoCo 摩擦阻尼滑移关节）。100% 原厂未改装双台 Franka Panda 机械臂协同作业：左臂按压木块左侧安全区稳固并在末钉前并行避让，右臂按真人木工「水平悬停瞄准 → 轻敲定钉回弹 → +35.8° 高仰角蓄力 + 肘降腕滞后 + 3.89 rad/s 远端甩腕鞭打」三拍节律，将三枚圆钉全部打至 0.00 mm 齐平。",
+      "refLabelZh": "10 帧甩腕生物力学频闪",
+      "refLabelEn": "10-FRAME BIOMECHANICS",
+      "connectorLabel": "动力学闭环",
+      "refImage": "media/images/hammer_biomechanics_strobe.jpg",
+      "refCaption": "真人木工三拍挥锤频闪分解 · 瞄准悬停 → 轻敲定钉 → +34.8° 高仰角蓄力 → 腕滞后 → 3.73 rad/s 鞭打 → +4.2° 水平齐平",
+      "heroImage": "media/images/hammer_cock_vs_flush_macro.jpg",
+      "heroCaption": "MuJoCo 3.9.0 1:1 物理仿真 · 原厂夹爪仅握橡胶手柄，三钉残余突出量 0.00 / 0.00 / 0.00 mm",
+      "highlights": [
+        "真人木工三拍甩腕动力学：实测握持锤柄上扬蓄力峰值 +35.81°（总挥弧 43.50°）、近端肘下沉带动远端手腕 3.886 rad/s 旋转鞭打，锤面下行峰值速度达 -0.989 m/s",
+        "双臂协同扶木与零越界接触：左臂稳固木块并在敲击末钉前平滑撤离，500 Hz 子步级监控全程 0 手臂触钉、0 手指/手腕触碰锻钢锤头与羊角",
+        "三枚圆钉 100% 动态冲量齐平：24 / 27 / 30 mm 三钉最终突出量均为 0.000 mm，有效动态冲击行程占比达 99.13% / 100.0% / 99.58%，触钉后立即弹性回弹零压木",
+        "Harbor v1.0 全门控满贯（PR #30）：新增握持挥弧 ≥ 18° 与角速度 ≥ 2.0 rad/s 旋转门控，精准拦截零旋转垂直活塞压钉、慢速死压、握锤头等 10/10 反事实负例"
+      ],
+      "metrics": [
+        {
+          "label": "正例 / 反事实",
+          "value": "1/1 · 10/10 全拒"
+        },
+        {
+          "label": "蓄力仰角 / 挥弧",
+          "value": "+35.81° · 43.50°"
+        },
+        {
+          "label": "峰值甩腕 / 锤速",
+          "value": "3.89 rad/s · -0.99 m/s"
+        },
+        {
+          "label": "三钉残余突出量",
+          "value": "0.00 / 0.00 / 0.00 mm"
+        },
+        {
+          "label": "动态冲量行程占比",
+          "value": "99.1% – 100.0%"
+        }
+      ],
+      "gallery": [
+        {
+          "src": "media/images/hammer_biomechanics_strobe.jpg",
+          "title": "10 帧单次挥锤生物力学频闪分解（瞄准 → 轻敲定钉 → +34.8° 蓄力 → 腕滞后 → 3.73 rad/s 甩腕鞭打 → 0.0 mm 齐平）",
+          "caption": "正交挥击平面逐阶段记录真人木工三拍节奏：水平悬停瞄准（+14.7 mm）、轻敲定钉与弹性回弹、+34.8° 高仰角蓄力上翘、近端肘下沉手腕滞后（Wrist Lag）、远端手腕释放鞭打（-0.83 m/s）与 +4.2° 水平锤面正拍齐平。"
+        },
+        {
+          "src": "media/images/hammer_cock_vs_flush_macro.jpg",
+          "title": "高仰角蓄力上翘（+34.8°）→ 水平正拍冲击（+4.2°）→ 三钉 0.00 mm 齐平三联特写",
+          "caption": "原厂双指严格握持减震橡胶手柄（锻钢锤头、八角锤颈与分叉羊角全程零接触），左臂按压固定松木块安全端协同稳固，三枚镀锌圆钉残余突出量均达 0.00 mm。"
+        },
+        {
+          "src": "media/images/hammer_macro_showcase.jpg",
+          "title": "双臂扶板协同、多钉递进挥锤与终态微距六宫格总览",
+          "caption": "完整呈现 1:1 羊角锤与榉木托架、24/27/30 mm 预钉冷杉木块、首钉高仰角蓄力、中钉水平冲击、末钉左臂并行撤离避让与三钉齐平验收。"
+        },
+        {
+          "src": "media/images/hammer_cradle_and_nails_macro.jpg",
+          "title": "1:1 16 oz 锻钢羊角锤、榉木双立柱托架与钢压板冷杉木块资产微距",
+          "caption": "0.443 kg 自由刚体羊角锤（2K 程序化锻钢拉丝、北美山核桃木纹与双色防滑握柄贴图）及带端面年轮、镀锌网格平头钉的夹持木块特写。"
+        },
+        {
+          "src": "media/images/hammer_locked_overview.jpg",
+          "title": "固定双机位（主视角 + 顶视画中画）四阶段闭环验收总览",
+          "caption": "20.0 mm 标准台面间隙固定机位下，从初始静置、提锤扶木、多钉旋转甩腕敲击到 949 帧（18.98 s）高举稳态收尾（Reward = 1）全流程。"
+        }
+      ],
+      "videoIds": [
+        "o_05_carpenter_hammer_three_nails_flush"
+      ]
     }
   ],
   "modules": [
@@ -316,24 +390,14 @@ window.SHOWCASE_DATA = {
       "featured": true
     },
     {
-      "id": "bimanual-widefov-sim",
-      "name": "宽视野双臂桌面精细操作",
-      "tagline": "79.6° 宽视场黑胡桃木工台四类双臂泛化技能：挂杯、试管入架、推 T 块与叠瓷碗",
-      "domain": "dexterous",
-      "status": "open",
-      "prNumber": 31,
-      "prLabel": "PR #31 · 待合并",
-      "featured": false
-    },
-    {
       "id": "carpenter-hammer-three-nails",
       "name": "双臂木工挥锤钉三钉",
       "tagline": "左臂抵木稳固与右臂三拍甩腕动力学，驱动 16 oz 羊角锤将三枚圆钉敲平入木",
       "domain": "dexterous",
-      "status": "open",
+      "status": "latest",
       "prNumber": 30,
-      "prLabel": "PR #30 · 待合并",
-      "featured": false,
+      "prLabel": "最新精选 · PR #30",
+      "featured": true,
       "gallery": [
         {
           "src": "media/images/hammer_biomechanics_strobe.jpg",
@@ -361,6 +425,16 @@ window.SHOWCASE_DATA = {
           "caption": "20.0 mm 标准台面间隙固定机位下，从初始静置、提锤扶木、多钉旋转甩腕敲击到 949 帧（18.98 s）高举稳态收尾（Reward = 1）全流程。"
         }
       ]
+    },
+    {
+      "id": "bimanual-widefov-sim",
+      "name": "宽视野双臂桌面精细操作",
+      "tagline": "79.6° 宽视场黑胡桃木工台四类双臂泛化技能：挂杯、试管入架、推 T 块与叠瓷碗",
+      "domain": "dexterous",
+      "status": "open",
+      "prNumber": 31,
+      "prLabel": "PR #31 · 待合并",
+      "featured": false
     },
     {
       "id": "office-canonical-rig",
@@ -945,6 +1019,54 @@ window.SHOWCASE_DATA = {
       ]
     },
     {
+      "id": "o_05_carpenter_hammer_three_nails_flush",
+      "moduleId": "carpenter-hammer-three-nails",
+      "moduleName": "双臂木工挥锤钉三钉",
+      "caseName": "carpenter-hammer-three-nails-flush",
+      "title": "双臂抵木与羊角锤甩腕敲平三枚钉",
+      "summary": "左臂抵紧夹持的冷杉木块安全端并在末钉前协同避让，右臂握持 16 oz 羊角锤橡胶手柄，以瞄准悬停、轻敲定钉、3.4–3.9 rad/s 甩腕重击三拍节律依次将三枚圆钉敲平入木。",
+      "domain": "dexterous",
+      "status": "latest",
+      "prNumber": 30,
+      "prLabel": "最新精选 · PR #30",
+      "featured": true,
+      "src": "media/videos/o_05_carpenter_hammer_three_nails_flush.mp4",
+      "poster": "media/posters/o_05_carpenter_hammer_three_nails_flush.jpg",
+      "durationSec": 19.8,
+      "sizeMB": 1.73,
+      "resolution": "1280×800",
+      "badges": [
+        "+35.8° 蓄力甩腕",
+        "3.89 rad/s 鞭打",
+        "0.00 mm 齐平",
+        "10/10 反例全拒"
+      ],
+      "tags": [
+        "双臂操作",
+        "木工",
+        "羊角锤",
+        "钉钉子",
+        "动态敲击",
+        "甩腕",
+        "频闪分解",
+        "工具使用",
+        "bimanual",
+        "carpenter",
+        "hammer",
+        "nails",
+        "tool use",
+        "wrist whip",
+        "biomechanics",
+        "strobe",
+        "#30",
+        "锤子",
+        "铁锤",
+        "敲钉子",
+        "nail"
+      ],
+      "code": "09"
+    },
+    {
       "id": "o_01_tabletop_hang_two_mugs_on_tree",
       "moduleId": "bimanual-widefov-sim",
       "moduleName": "宽视野双臂桌面精细操作",
@@ -981,7 +1103,7 @@ window.SHOWCASE_DATA = {
         "widefov",
         "#31"
       ],
-      "code": "09"
+      "code": "10"
     },
     {
       "id": "o_02_tabletop_insert_test_tubes_into_rack",
@@ -1020,7 +1142,7 @@ window.SHOWCASE_DATA = {
         "widefov",
         "#31"
       ],
-      "code": "10"
+      "code": "11"
     },
     {
       "id": "o_03_tabletop_push_wooden_tee_to_stencil",
@@ -1058,7 +1180,7 @@ window.SHOWCASE_DATA = {
         "widefov",
         "#31"
       ],
-      "code": "11"
+      "code": "12"
     },
     {
       "id": "o_04_tabletop_stack_three_ceramic_bowls",
@@ -1095,54 +1217,6 @@ window.SHOWCASE_DATA = {
         "nesting",
         "widefov",
         "#31"
-      ],
-      "code": "12"
-    },
-    {
-      "id": "o_05_carpenter_hammer_three_nails_flush",
-      "moduleId": "carpenter-hammer-three-nails",
-      "moduleName": "双臂木工挥锤钉三钉",
-      "caseName": "carpenter-hammer-three-nails-flush",
-      "title": "双臂抵木与羊角锤甩腕敲平三枚钉",
-      "summary": "左臂抵紧夹持的冷杉木块安全端并在末钉前协同避让，右臂握持 16 oz 羊角锤橡胶手柄，以瞄准悬停、轻敲定钉、3.4–3.9 rad/s 甩腕重击三拍节律依次将三枚圆钉敲平入木。",
-      "domain": "dexterous",
-      "status": "open",
-      "prNumber": 30,
-      "prLabel": "PR #30",
-      "featured": false,
-      "src": "media/videos/o_05_carpenter_hammer_three_nails_flush.mp4",
-      "poster": "media/posters/o_05_carpenter_hammer_three_nails_flush.jpg",
-      "durationSec": 19.8,
-      "sizeMB": 1.73,
-      "resolution": "1280×800",
-      "badges": [
-        "+35.8° 蓄力甩腕",
-        "3.89 rad/s 鞭打",
-        "0.00 mm 齐平",
-        "10/10 反例全拒"
-      ],
-      "tags": [
-        "双臂操作",
-        "木工",
-        "羊角锤",
-        "钉钉子",
-        "动态敲击",
-        "甩腕",
-        "频闪分解",
-        "工具使用",
-        "bimanual",
-        "carpenter",
-        "hammer",
-        "nails",
-        "tool use",
-        "wrist whip",
-        "biomechanics",
-        "strobe",
-        "#30",
-        "锤子",
-        "铁锤",
-        "敲钉子",
-        "nail"
       ],
       "code": "13"
     },
