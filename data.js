@@ -1709,10 +1709,10 @@ window.SHOWCASE_DATA = {
       "prNumber": 41,
       "prLabel": "PR #41 · W17",
       "featured": false,
-      "src": "media/videos/w17_tabletop_invert_four_cups.mp4",
-      "poster": "media/posters/w17_tabletop_invert_four_cups.jpg",
+      "src": "media/videos/w17_tabletop_invert_four_cups.mp4?v=2",
+      "poster": "media/posters/w17_tabletop_invert_four_cups.jpg?v=2",
       "durationSec": 32.33,
-      "sizeMB": 3.0,
+      "sizeMB": 2.99,
       "resolution": "1280×800",
       "badges": [
         "Reward 1/1",
