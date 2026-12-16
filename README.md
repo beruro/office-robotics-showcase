@@ -1,8 +1,8 @@
 # Office Robotics · MuJoCo Simulation Showcase
 
-纯静态、零外部依赖（无 Google Fonts / CDN 外链）的 MuJoCo 双臂精细操作仿真成果展厅，收录 **27 个任务模块 / 75 段仿真执行视频 / 4 组 1:1 实拍对照套件与细节图集**。开箱支持离线双击预览（`file://`）、微信/飞书内置浏览器以及桌面与移动端 60fps 流畅浏览。
+纯静态、零外部依赖（无 Google Fonts / CDN 外链）的 MuJoCo 双臂精细操作仿真成果展厅，收录 **27 个任务模块 / 76 段仿真执行视频 / 4 组 1:1 实拍对照套件与细节图集**。开箱支持离线双击预览（`file://`）、微信/飞书内置浏览器以及桌面与移动端 60fps 流畅浏览。
 
-A zero-dependency static showcase featuring 75 verified MuJoCo manipulation rollout videos across 27 task modules and 4 flagship 1:1 Real-to-Sim asset comparison suites. Built for instant loading offline (`file://`), over HTTPS, and on mobile devices without external CDNs.
+A zero-dependency static showcase featuring 76 verified MuJoCo manipulation rollout videos across 27 task modules and 4 flagship 1:1 Real-to-Sim asset comparison suites. Built for instant loading offline (`file://`), over HTTPS, and on mobile devices without external CDNs.
 
 ---
 
@@ -24,7 +24,7 @@ office-robotics-showcase/
 ├── index.html   # 展厅入口页 / Main entry
 ├── styles.css   # 样式表 / Editorial light canvas & dark cinema screening room
 ├── app.js       # 交互逻辑（多维筛选、三视图、封面懒加载、双栏影院队列与图片灯箱）
-├── data.js      # 任务模块、实拍对照套件与 75 段视频元数据（window.SHOWCASE_DATA）
+├── data.js      # 任务模块、实拍对照套件与 76 段视频元数据（window.SHOWCASE_DATA）
 ├── media/       # 本地优化后的参考图、细节图、视频封面与 MP4 演示视频
 └── README.md
 ```
@@ -65,7 +65,7 @@ python3 -m http.server 8080
 3. 保存后约 1–2 分钟即可通过 HTTPS 链接访问。
 
 ### 3. 打包离线发送
-直接将整个 `office-robotics-showcase/` 文件夹压缩为 `.zip` 发送给合作方，对方解压后双击 `index.html` 即可完整浏览全部 75 段仿真视频与实拍对照图集。
+直接将整个 `office-robotics-showcase/` 文件夹压缩为 `.zip` 发送给合作方，对方解压后双击 `index.html` 即可完整浏览全部 76 段仿真视频与实拍对照图集。
 
 ---
 

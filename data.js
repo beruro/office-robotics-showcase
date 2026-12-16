@@ -1,10 +1,10 @@
 window.SHOWCASE_DATA = {
   "title": "Office Robotics · 双臂具身操作仿真展厅",
-  "subtitle": "75 段物理闭环实渲 · 27 组任务模块 · 办公 / 茶水 / 机房 / 文印 / 双臂工具",
+  "subtitle": "76 段物理闭环实渲 · 27 组任务模块 · 办公 / 茶水 / 机房 / 文印 / 双臂工具",
   "stats": [
     {
       "label": "实渲视频",
-      "value": "75 段"
+      "value": "76 段"
     },
     {
       "label": "任务模块",
@@ -491,7 +491,7 @@ window.SHOWCASE_DATA = {
     {
       "id": "bimanual-widefov-sim",
       "name": "标准工位双臂桌面精细操作",
-      "tagline": "20 mm 固定缝隙统一标准工位双臂四项泛化技能：挂杯、试管入架、推 T 块与叠瓷碗",
+      "tagline": "20 mm 固定缝隙统一标准工位双臂五项精细技能：挂杯、试管入架、推 T 块、叠瓷碗与随机四杯倒扣",
       "domain": "dexterous",
       "status": "merged",
       "prNumber": 31,
@@ -1697,6 +1697,43 @@ window.SHOWCASE_DATA = {
       ]
     },
     {
+      "id": "w17_tabletop_invert_four_cups",
+      "code": "28",
+      "moduleId": "bimanual-widefov-sim",
+      "moduleName": "标准工位双臂桌面精细操作",
+      "caseName": "tabletop-invert-four-cups",
+      "title": "双臂随机四杯逐一翻转倒扣（红酒杯/马克杯/威士忌杯）",
+      "summary": "20 mm 标准工位随机化四杯倒扣任务：双臂纯电机并行抓取高脚红酒杯、带柄马克杯与刻面威士忌杯，避让杯柄提离后空中 180° 翻转稳立于杯口（倾角 ≤ 0.001°），36 混合与 81 独立布局全组合回放通过。",
+      "domain": "dexterous",
+      "status": "open",
+      "prNumber": 41,
+      "prLabel": "PR #41 · W17",
+      "featured": false,
+      "src": "media/videos/w17_tabletop_invert_four_cups.mp4",
+      "poster": "media/posters/w17_tabletop_invert_four_cups.jpg",
+      "durationSec": 32.33,
+      "sizeMB": 3.0,
+      "resolution": "1280×800",
+      "badges": [
+        "Reward 1/1",
+        "20mm 标准工位",
+        "81 布局全过"
+      ],
+      "tags": [
+        "四杯倒扣",
+        "倒扣",
+        "红酒杯",
+        "马克杯",
+        "威士忌杯",
+        "翻转",
+        "双臂",
+        "标准工位",
+        "W17",
+        "#41",
+        "invert cups"
+      ]
+    },
+    {
       "id": "o_01_tabletop_hang_two_mugs_on_tree",
       "moduleId": "bimanual-widefov-sim",
       "moduleName": "标准工位双臂桌面精细操作",
@@ -1733,7 +1770,7 @@ window.SHOWCASE_DATA = {
         "widefov",
         "#31"
       ],
-      "code": "28"
+      "code": "29"
     },
     {
       "id": "o_02_tabletop_insert_test_tubes_into_rack",
@@ -1772,7 +1809,7 @@ window.SHOWCASE_DATA = {
         "widefov",
         "#31"
       ],
-      "code": "29"
+      "code": "30"
     },
     {
       "id": "o_03_tabletop_push_wooden_tee_to_stencil",
@@ -1810,7 +1847,7 @@ window.SHOWCASE_DATA = {
         "widefov",
         "#31"
       ],
-      "code": "30"
+      "code": "31"
     },
     {
       "id": "o_04_tabletop_stack_three_ceramic_bowls",
@@ -1848,7 +1885,7 @@ window.SHOWCASE_DATA = {
         "widefov",
         "#31"
       ],
-      "code": "31"
+      "code": "32"
     },
     {
       "id": "o_06_desk_memo_dispose_department_route",
@@ -1887,7 +1924,7 @@ window.SHOWCASE_DATA = {
         "routing",
         "#29"
       ],
-      "code": "32"
+      "code": "33"
     },
     {
       "id": "o_07_pantry_bottle_pour_100ml",
@@ -1926,7 +1963,7 @@ window.SHOWCASE_DATA = {
         "tumbler",
         "#29"
       ],
-      "code": "33"
+      "code": "34"
     },
     {
       "id": "o_08_pantry_cabinet_spare_cups_open",
@@ -1963,7 +2000,7 @@ window.SHOWCASE_DATA = {
         "door open",
         "#29"
       ],
-      "code": "34"
+      "code": "35"
     },
     {
       "id": "o_09_pantry_card_match_mug_handle",
@@ -2001,7 +2038,7 @@ window.SHOWCASE_DATA = {
         "square d-loop",
         "#29"
       ],
-      "code": "35"
+      "code": "36"
     },
     {
       "id": "o_10_pantry_fridge_door_rack_load",
@@ -2039,7 +2076,7 @@ window.SHOWCASE_DATA = {
         "bottle",
         "#29"
       ],
-      "code": "36"
+      "code": "37"
     },
     {
       "id": "o_11_pantry_fridge_open_hold",
@@ -2076,7 +2113,7 @@ window.SHOWCASE_DATA = {
         "handle",
         "#29"
       ],
-      "code": "37"
+      "code": "38"
     },
     {
       "id": "o_12_pantry_water_500ml_placement",
@@ -2114,7 +2151,7 @@ window.SHOWCASE_DATA = {
         "beverage",
         "#29"
       ],
-      "code": "38"
+      "code": "39"
     },
     {
       "id": "o_28_copyroom_appliances_showcase",
@@ -2153,7 +2190,7 @@ window.SHOWCASE_DATA = {
         "deli",
         "#20"
       ],
-      "code": "39"
+      "code": "40"
     },
     {
       "id": "o_29_elevator_door_buttons_showcase",
@@ -2194,7 +2231,7 @@ window.SHOWCASE_DATA = {
         "showcase",
         "#19"
       ],
-      "code": "40"
+      "code": "41"
     },
     {
       "id": "o_30_pantry_appliances_showcase",
@@ -2234,7 +2271,7 @@ window.SHOWCASE_DATA = {
         "nespresso",
         "#18"
       ],
-      "code": "41"
+      "code": "42"
     },
     {
       "id": "m_01_board_draw_left_triangle",
@@ -2271,7 +2308,7 @@ window.SHOWCASE_DATA = {
         "draw",
         "#16"
       ],
-      "code": "42"
+      "code": "43"
     },
     {
       "id": "m_02_board_solve_multiplication",
@@ -2307,7 +2344,7 @@ window.SHOWCASE_DATA = {
         "math",
         "#16"
       ],
-      "code": "43"
+      "code": "44"
     },
     {
       "id": "m_03_board_write_animal_word",
@@ -2344,7 +2381,7 @@ window.SHOWCASE_DATA = {
         "dog",
         "#16"
       ],
-      "code": "44"
+      "code": "45"
     },
     {
       "id": "m_04_unbox_mouse",
@@ -2382,7 +2419,7 @@ window.SHOWCASE_DATA = {
         "mouse",
         "#13"
       ],
-      "code": "45"
+      "code": "46"
     },
     {
       "id": "m_05_unbox_selective",
@@ -2419,7 +2456,7 @@ window.SHOWCASE_DATA = {
         "mouse",
         "#13"
       ],
-      "code": "46"
+      "code": "47"
     },
     {
       "id": "m_06_unbox_stapler",
@@ -2456,7 +2493,7 @@ window.SHOWCASE_DATA = {
         "deli",
         "#13"
       ],
-      "code": "47"
+      "code": "48"
     },
     {
       "id": "m_07_pantry_cup_recycle",
@@ -2494,7 +2531,7 @@ window.SHOWCASE_DATA = {
         "recycle",
         "#12"
       ],
-      "code": "48"
+      "code": "49"
     },
     {
       "id": "m_08_cable_plant",
@@ -2531,7 +2568,7 @@ window.SHOWCASE_DATA = {
         "workstation",
         "#11"
       ],
-      "code": "49"
+      "code": "50"
     },
     {
       "id": "m_09_drawer_mouse",
@@ -2568,7 +2605,7 @@ window.SHOWCASE_DATA = {
         "elloven",
         "#11"
       ],
-      "code": "50"
+      "code": "51"
     },
     {
       "id": "m_10_workstation_tidy",
@@ -2605,7 +2642,7 @@ window.SHOWCASE_DATA = {
         "ikea",
         "#11"
       ],
-      "code": "51"
+      "code": "52"
     },
     {
       "id": "m_11_nespresso_brew_espresso",
@@ -2642,7 +2679,7 @@ window.SHOWCASE_DATA = {
         "brew",
         "#10"
       ],
-      "code": "52"
+      "code": "53"
     },
     {
       "id": "m_12_pantry_sparkling_slot",
@@ -2678,7 +2715,7 @@ window.SHOWCASE_DATA = {
         "shelf",
         "#10"
       ],
-      "code": "53"
+      "code": "54"
     },
     {
       "id": "m_13_pantry_upright_slim_can",
@@ -2713,7 +2750,7 @@ window.SHOWCASE_DATA = {
         "upright",
         "#10"
       ],
-      "code": "54"
+      "code": "55"
     },
     {
       "id": "m_14_shelf_rear_tea_extract",
@@ -2749,7 +2786,7 @@ window.SHOWCASE_DATA = {
         "shelf",
         "#10"
       ],
-      "code": "55"
+      "code": "56"
     },
     {
       "id": "m_15_erase_left_column",
@@ -2784,7 +2821,7 @@ window.SHOWCASE_DATA = {
         "erase",
         "#9"
       ],
-      "code": "56"
+      "code": "57"
     },
     {
       "id": "m_16_wipe_coffee",
@@ -2820,7 +2857,7 @@ window.SHOWCASE_DATA = {
         "cleaning",
         "#9"
       ],
-      "code": "57"
+      "code": "58"
     },
     {
       "id": "m_17_dc_plug_monitor_a",
@@ -2856,7 +2893,7 @@ window.SHOWCASE_DATA = {
         "repair",
         "#8"
       ],
-      "code": "58"
+      "code": "59"
     },
     {
       "id": "m_18_dc_replace_faulty_a",
@@ -2892,7 +2929,7 @@ window.SHOWCASE_DATA = {
         "repair",
         "#8"
       ],
-      "code": "59"
+      "code": "60"
     },
     {
       "id": "m_19_dc_unplug_monitor_b",
@@ -2928,7 +2965,7 @@ window.SHOWCASE_DATA = {
         "repair",
         "#8"
       ],
-      "code": "60"
+      "code": "61"
     },
     {
       "id": "m_20_deli_badge_tray",
@@ -2966,7 +3003,7 @@ window.SHOWCASE_DATA = {
         "paper",
         "#7"
       ],
-      "code": "61"
+      "code": "62"
     },
     {
       "id": "m_21_hdmi_pc_to_switcher",
@@ -3003,7 +3040,7 @@ window.SHOWCASE_DATA = {
         "cable",
         "#6"
       ],
-      "code": "62"
+      "code": "63"
     },
     {
       "id": "m_22_usbc_dock_video_port",
@@ -3040,7 +3077,7 @@ window.SHOWCASE_DATA = {
         "video",
         "#6"
       ],
-      "code": "63"
+      "code": "64"
     },
     {
       "id": "m_23_pack_powerbank",
@@ -3082,7 +3119,7 @@ window.SHOWCASE_DATA = {
         "#17",
         "背包"
       ],
-      "code": "64"
+      "code": "65"
     },
     {
       "id": "m_24_pack_stationery",
@@ -3124,7 +3161,7 @@ window.SHOWCASE_DATA = {
         "背包",
         "挂件"
       ],
-      "code": "65"
+      "code": "66"
     },
     {
       "id": "m_25_pack_thermos",
@@ -3165,7 +3202,7 @@ window.SHOWCASE_DATA = {
         "背包",
         "挂件"
       ],
-      "code": "66"
+      "code": "67"
     },
     {
       "id": "m_26_deli_filing",
@@ -3203,7 +3240,7 @@ window.SHOWCASE_DATA = {
         "shelf",
         "#4"
       ],
-      "code": "67"
+      "code": "68"
     },
     {
       "id": "m_27_rj45_c05",
@@ -3241,7 +3278,7 @@ window.SHOWCASE_DATA = {
         "#3",
         "网口"
       ],
-      "code": "68"
+      "code": "69"
     },
     {
       "id": "m_28_rj45_c06",
@@ -3278,7 +3315,7 @@ window.SHOWCASE_DATA = {
         "#3",
         "网口"
       ],
-      "code": "69"
+      "code": "70"
     },
     {
       "id": "m_29_rj45_c10",
@@ -3316,7 +3353,7 @@ window.SHOWCASE_DATA = {
         "#3",
         "网口"
       ],
-      "code": "70"
+      "code": "71"
     },
     {
       "id": "m_30_toolbox_open_retrieve",
@@ -3353,7 +3390,7 @@ window.SHOWCASE_DATA = {
         "screwdriver",
         "#2"
       ],
-      "code": "71"
+      "code": "72"
     },
     {
       "id": "m_31_toolbox_stow_lock",
@@ -3389,7 +3426,7 @@ window.SHOWCASE_DATA = {
         "lock",
         "#2"
       ],
-      "code": "72"
+      "code": "73"
     },
     {
       "id": "m_32_o02_keyboard_align_mat",
@@ -3425,7 +3462,7 @@ window.SHOWCASE_DATA = {
         "align",
         "#1"
       ],
-      "code": "73"
+      "code": "74"
     },
     {
       "id": "m_33_p02_lamp_unfold_detent2",
@@ -3462,7 +3499,7 @@ window.SHOWCASE_DATA = {
         "unfold",
         "#1"
       ],
-      "code": "74"
+      "code": "75"
     },
     {
       "id": "m_34_p03_keyboard_press_esc",
@@ -3499,7 +3536,7 @@ window.SHOWCASE_DATA = {
         "press",
         "#1"
       ],
-      "code": "75"
+      "code": "76"
     }
   ]
 };
