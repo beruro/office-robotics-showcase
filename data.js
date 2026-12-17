@@ -16,7 +16,7 @@ window.SHOWCASE_DATA = {
     },
     {
       "label": "精选基准",
-      "value": "4 组"
+      "value": "5 组"
     }
   ],
   "domains": [
@@ -355,6 +355,73 @@ window.SHOWCASE_DATA = {
       ],
       "videoIds": [
         "o_05_carpenter_hammer_three_nails_flush"
+      ]
+    },
+    {
+      "id": "realism-v2",
+      "index": "05",
+      "moduleId": "arx5-canonical-suite",
+      "name": "两级写实化渲染架构（Realism V2 × Cycles 实拍光追）",
+      "slug": "canonical-realism-v2",
+      "tagline": "零物理回归、不动任何原任务物品：实时闭环三主题 / Filament PBR 与离线 Blender 4.2 Cycles 实拍级光追孪生",
+      "description": "面向标准 20 mm 缝隙双臂工位打造的两级写实化升级：第一级为实时闭环渲染层（3 套真实化生活/办公/实验背景主题 + 4040 铝型材机架与急停开关 + ACES Filmic ISP + MuJoCo 4.2 Filament PBR / CC0 HDRI，100% 纯视觉零碰撞影响，6 大本体与 10 任务 G0–G6 零回归全通过）；第二级为离线影院级光追孪生层，原封不动导出 MuJoCo 3.9 验证轨迹并在 Blender 4.2 Cycles 中替换灰盒背景为 16 套 Poly Haven CC0 实扫家具、32-bit 室内 HDRI、物理折射玻璃（IOR 1.50）与 f/4.0 景深。",
+      "refLabelZh": "第一级 · 实时三主题升级",
+      "refLabelEn": "TIER 1 · REAL-TIME V2",
+      "connectorLabel": "零物理回归升级",
+      "refImage": "media/images/realism_v2_3themes_preview.jpg",
+      "refCaption": "Realism V2 实时闭环对比 · 原灰盒工位 vs 茶水间 / 办公区 / 实验室三套实景主题 + 4040 机架 + ACES 电影级调色",
+      "heroImage": "media/images/cycles_photoreal_3themes_showcase.jpg",
+      "heroCaption": "Blender 4.2 Cycles GPU + OIDN 三主题实拍级光追 · 100% 原始 MuJoCo 3.9 轨迹与原厂双臂（PR #42）",
+      "highlights": [
+        "零物理回归保证：100% 纯视觉背景几何（contype=0 conaffinity=0），不改动任何原任务物品，6 大标准平台 verify_rig.py 6/6 与 10 任务 G0–G6 全量复测通过",
+        "实时闭环 + Filament PBR 双版本引擎：修复 OpenGL 8 灯光上限与冰箱/橱柜子体聚光灯截断导致的死黑问题（暗区降至 0.00%），并支持 MuJoCo 4.2 Filament PBR + CC0 HDRI 实时渲染",
+        "离线影院级 Cycles 物理材质精准分类：逐一校正松木钉板、山胡桃木锤柄、哑光橡胶握柄、镀锌钢夹具与三颗钢钉、正立 UV 哑光纸质标签、Panda/ARX5 机身漆面与 IOR 1.50 折射玻璃",
+        "跨平台 GPU 加速：支持 NVIDIA OptiX / CUDA 与 Apple Silicon Metal + OpenImageDenoise 降噪，单张 1280×800 实拍级静帧 48–68 秒即可本地出图"
+      ],
+      "metrics": [
+        {
+          "label": "物理 / 门禁回归",
+          "value": "6 平台 · 10/10 G0–G6"
+        },
+        {
+          "label": "实时 OpenGL 黑区",
+          "value": "33.9% → 0.00%"
+        },
+        {
+          "label": "离线光追引擎",
+          "value": "Cycles GPU + OIDN"
+        },
+        {
+          "label": "CC0 实扫资产",
+          "value": "16 套模型 + 32-bit HDRI"
+        }
+      ],
+      "gallery": [
+        {
+          "src": "media/images/cycles_office_panda_memo.jpg",
+          "title": "Cycles 办公主题 · 双 Panda 备忘录与档案分拣（Frame 93）",
+          "caption": "修复 UV 翻转与纸张材质后，手持 02 · FINANCE 二维码便签、Q4 AUDIT 档案夹与分拣盒中英文标签全部正立锐利且呈自然哑光纸感"
+        },
+        {
+          "src": "media/images/cycles_lab_panda_hammer.jpg",
+          "title": "Cycles 实验主题 · 双 Panda 羊角锤钉三钉（Frame 273）",
+          "caption": "松木钉板、山胡桃木锤柄与木托呈温润哑光木纹，黑橙橡胶握柄无金属反光，锻钢锤头、镀锌钢夹具与 3 枚钢钉呈现真实金属高光"
+        },
+        {
+          "src": "media/images/cycles_pantry_arx5_pour.jpg",
+          "title": "Cycles 茶水间主题 · 双 ARX5 100 mL 控量倒水（Frame 150）",
+          "caption": "折射率 IOR 1.50 透明水瓶与厚底玻璃杯带透明焦散阴影，蓝色水流颗粒倾泻入杯，CNC 喷砂金属 ARX5 机身配实扫商用咖啡车背景"
+        },
+        {
+          "src": "media/images/realism_v2_arx5_overview.jpg",
+          "title": "Realism V2 · ARX5 茶水间三任务完整总览（A01X / D02X / D16X）",
+          "caption": "修复 OpenGL 死黑并补全 3 任务总览，涵盖冰箱开门保持、500 mL 选瓶落垫与 Filament PBR 控量倒水全流程"
+        },
+        {
+          "src": "media/images/realism_v2_6platforms.jpg",
+          "title": "Realism V2 · 六大原厂标准工位本体全回归对比",
+          "caption": "Dual Panda / Dual ARX5 / ALOHA 2 / ALOHA Mini / Single Panda / Single ARX5 六大平台 20 mm 缝隙与锁定相机误差均为 0.000"
+        }
       ]
     }
   ],
@@ -1191,16 +1258,15 @@ window.SHOWCASE_DATA = {
       "prNumber": 39,
       "prLabel": "PR #39 · 已合并",
       "featured": false,
-      "src": "media/videos/arx5_04_pantry_fridge_open_hold.mp4",
-      "poster": "media/posters/arx5_04_pantry_fridge_open_hold.jpg",
+      "src": "media/videos/arx5_04_pantry_fridge_open_hold.mp4?v=r2",
+      "poster": "media/posters/arx5_04_pantry_fridge_open_hold.jpg?v=r2",
       "durationSec": 12.13,
-      "sizeMB": 0.63,
+      "sizeMB": 0.79,
       "resolution": "1280×800",
       "badges": [
         "Reward 1/1",
         "ARX X5A 双臂",
-        "开角 83.3°",
-        "8/8 反例全拒"
+        "Realism V2"
       ],
       "tags": [
         "ARX5",
@@ -1225,16 +1291,15 @@ window.SHOWCASE_DATA = {
       "prNumber": 39,
       "prLabel": "PR #39 · 已合并",
       "featured": false,
-      "src": "media/videos/arx5_05_pantry_water_500ml_placement.mp4",
-      "poster": "media/posters/arx5_05_pantry_water_500ml_placement.jpg",
+      "src": "media/videos/arx5_05_pantry_water_500ml_placement.mp4?v=r2",
+      "poster": "media/posters/arx5_05_pantry_water_500ml_placement.jpg?v=r2",
       "durationSec": 9.97,
       "sizeMB": 0.63,
       "resolution": "1280×800",
       "badges": [
         "Reward 1/1",
         "ARX X5A 双臂",
-        "干扰瓶 0 位移",
-        "8/8 反例全拒"
+        "Realism V2"
       ],
       "tags": [
         "ARX5",
@@ -1259,16 +1324,15 @@ window.SHOWCASE_DATA = {
       "prNumber": 39,
       "prLabel": "PR #39 · 已合并",
       "featured": false,
-      "src": "media/videos/arx5_06_pantry_bottle_pour_100ml.mp4",
-      "poster": "media/posters/arx5_06_pantry_bottle_pour_100ml.jpg",
+      "src": "media/videos/arx5_06_pantry_bottle_pour_100ml.mp4?v=r2",
+      "poster": "media/posters/arx5_06_pantry_bottle_pour_100ml.jpg?v=r2",
       "durationSec": 13.33,
-      "sizeMB": 0.86,
+      "sizeMB": 0.9,
       "resolution": "1280×800",
       "badges": [
         "Reward 1/1",
         "ARX X5A 双臂",
-        "106.25 mL · 0 外溢",
-        "8/8 反例全拒"
+        "Realism V2"
       ],
       "tags": [
         "ARX5",
