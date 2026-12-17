@@ -1,14 +1,14 @@
 window.SHOWCASE_DATA = {
   "title": "Office Robotics · 双臂具身操作仿真展厅",
-  "subtitle": "76 段物理闭环实渲 · 27 组任务模块 · 办公 / 茶水 / 机房 / 文印 / 双臂工具",
+  "subtitle": "77 段物理闭环实渲 · 28 组任务模块 · 办公 / 茶水 / 机房 / 文印 / 双臂工具",
   "stats": [
     {
       "label": "实渲视频",
-      "value": "76 段"
+      "value": "77 段"
     },
     {
       "label": "任务模块",
-      "value": "27 组"
+      "value": "28 组"
     },
     {
       "label": "覆盖领域",
@@ -16,7 +16,7 @@ window.SHOWCASE_DATA = {
     },
     {
       "label": "精选基准",
-      "value": "5 组"
+      "value": "6 组"
     }
   ],
   "domains": [
@@ -423,9 +423,104 @@ window.SHOWCASE_DATA = {
           "caption": "Dual Panda / Dual ARX5 / ALOHA 2 / ALOHA Mini / Single Panda / Single ARX5 六大平台 20 mm 缝隙与锁定相机误差均为 0.000"
         }
       ]
+    },
+    {
+      "id": "realism_v2",
+      "index": "06",
+      "moduleId": "canonical-realism-v2",
+      "name": "场景写实化双轨升级（Filament PBR + Cycles OptiX）",
+      "slug": "canonical-realism-v2",
+      "tagline": "同一冻结 MuJoCo 3.9 物理轨迹：原生灰盒 → 实时 Filament PBR → 实拍级 Cycles OptiX 光追孪生",
+      "description": "在不修改任何原有任务物品与 MuJoCo 3.9.0 接触物理的前提下（Reward 1/1，bit-exact 零回归），构建“实时闭环 + 离线光追”双轨视觉架构：在线闭环评测接入 MuJoCo 4.2 官方 Google Filament PBR + CC0 HDRI 实时渲染（20–74 FPS）；离线高保真数据与演示通过轨迹解耦同步至 Blender 4.2 Cycles OptiX 路径追踪，剔除合成灰盒背景，替换为 16 套 Poly Haven CC0 实扫家具、原生 32-bit 室内采光 HDRI、物理折射玻璃（IOR 1.50）与 f/4.0 光学景深。",
+      "refImage": "media/refs/ref_realism_before_39.jpg",
+      "refCaption": "升级前 · MuJoCo 3.9 原生灰盒环境（OpenGL 1.5，同一 ARX5 倒水物理帧）",
+      "heroImage": "media/images/realism_cycles_pantry_pour.jpg",
+      "heroCaption": "升级后 · Blender Cycles OptiX 光追孪生（CC0 真实茶水间 + 32-bit HDRI + 物理折射）",
+      "highlights": [
+        "100% 物理与物品保真：原有水瓶、玻璃杯、软木垫与 ARX X5A 原厂臂轨迹一比特不改（Oracle Reward 1/1，0.000 mm 零回归）",
+        "实时闭环轨（MuJoCo 4.2 Filament PBR）：原生支持 HDRI 环境反射、法线/粗糙度贴图与软阴影，本机实时跑策略，3.9 环境自动无缝回退",
+        "离线实拍轨（Blender Cycles OptiX）：替换 16 套真实 CC0 高模家具 + 32-bit 室内 HDRI + IOR 1.50 折射玻璃与 f/4.0 真实镜头景深，零 AI 幻觉",
+        "三套领域空间与工业机架：新增 4040 阳极氧化铝型材支架、急停盒、法兰螺栓及茶水间 / 办公区 / 实验室三套主题"
+      ],
+      "metrics": [
+        {
+          "label": "物理回归误差",
+          "value": "0.000 mm"
+        },
+        {
+          "label": "原物品改动",
+          "value": "0 处（100% 保留）"
+        },
+        {
+          "label": "实时 PBR 帧率",
+          "value": "20–74 FPS"
+        },
+        {
+          "label": "离线光追耗时",
+          "value": "~16 s / 帧 (T4)"
+        },
+        {
+          "label": "新增资产授权",
+          "value": "100% CC0 开源"
+        }
+      ],
+      "gallery": [
+        {
+          "src": "media/images/realism_4way_evolution.jpg",
+          "title": "四代画质同框演进（3.9 灰盒 → 3.9 写实 → 4.2 实时 Filament → Cycles OptiX）",
+          "caption": "同一条 ARX5 100 mL 控量倒水轨迹在四个视觉阶段下的同帧对比，物理位姿与任务物品完全一致。"
+        },
+        {
+          "src": "media/images/realism_cycles_pantry_pour.jpg",
+          "title": "茶水间主题 · ARX5 双臂控量倒水（Cycles OptiX 1280×800）",
+          "caption": "真实 CC0 咖啡吧台、窗台绿植、混凝土与木质踢脚线建筑空间、折射玻璃水杯与 ARX5 拉丝铝材细节。"
+        },
+        {
+          "src": "media/images/realism_cycles_lab_bowls.jpg",
+          "title": "实验室主题 · ARX5 叠放三层釉面瓷碗（跨模块无侵入自动升级）",
+          "caption": "直接复用 bimanual-arx5-canonical 原始冻结轨迹，自动替换为真实胡桃木钢架实验室背景与釉面陶瓷光追材质。"
+        },
+        {
+          "src": "media/images/realism_v2_3themes.jpg",
+          "title": "原生 MuJoCo 实时三套房间主题（茶水间 / 办公区 / 实验室）",
+          "caption": "纯视觉层（contype=0 conaffinity=0）新增 4040 铝型材机架与三套领域房间，head_camera 100% 无遮挡。"
+        }
+      ]
     }
   ],
   "modules": [
+    {
+      "id": "canonical-realism-v2",
+      "name": "场景写实化双轨渲染对比（Realism V2 + Cycles OptiX）",
+      "tagline": "零物理回归、原任务物品 100% 不动：MuJoCo 3.9 灰盒 vs 实时 Filament PBR vs 实拍级 Cycles OptiX 光追对比",
+      "domain": "pantry",
+      "status": "pending",
+      "prNumber": null,
+      "prLabel": "分支 feat/canonical-realism-v2",
+      "featured": true,
+      "gallery": [
+        {
+          "src": "media/images/realism_4way_evolution.jpg",
+          "title": "四代画质同框演进（3.9 灰盒 → 3.9 写实 → 4.2 实时 Filament → Cycles OptiX）",
+          "caption": "同一条 ARX5 100 mL 控量倒水轨迹在四个视觉阶段下的同帧对比，物理位姿与任务物品完全一致。"
+        },
+        {
+          "src": "media/images/realism_cycles_pantry_pour.jpg",
+          "title": "茶水间主题 · ARX5 双臂控量倒水（Cycles OptiX 1280×800）",
+          "caption": "真实 CC0 咖啡吧台、窗台绿植、混凝土与木质踢脚线建筑空间、折射玻璃水杯与 ARX5 拉丝铝材细节。"
+        },
+        {
+          "src": "media/images/realism_cycles_lab_bowls.jpg",
+          "title": "实验室主题 · ARX5 叠放三层釉面瓷碗（跨模块无侵入自动升级）",
+          "caption": "直接复用 bimanual-arx5-canonical 原始冻结轨迹，自动替换为真实胡桃木钢架实验室背景与釉面陶瓷光追材质。"
+        },
+        {
+          "src": "media/images/realism_v2_3themes.jpg",
+          "title": "原生 MuJoCo 实时三套房间主题（茶水间 / 办公区 / 实验室）",
+          "caption": "纯视觉层（contype=0 conaffinity=0）新增 4040 铝型材机架与三套领域房间，head_camera 100% 无遮挡。"
+        }
+      ]
+    },
     {
       "id": "office-camera-drybox",
       "name": "相机防潮箱开扣取相机",
@@ -747,6 +842,42 @@ window.SHOWCASE_DATA = {
     }
   ],
   "videos": [
+    {
+      "id": "realism_01_arx5_pour_before_vs_cycles",
+      "moduleId": "canonical-realism-v2",
+      "moduleName": "场景写实化双轨渲染对比（Realism V2 + Cycles OptiX）",
+      "caseName": "arx5-pantry-bottle-pour-100ml-realism-ab",
+      "title": "画质升级同步对照：MuJoCo 3.9 灰盒 vs Cycles OptiX 实拍级光追（ARX5 倒水）",
+      "summary": "基于同一条冻结的 MuJoCo 3.9.0 物理轨迹（Reward 1/1，100% 原任务物品零改动）毫秒级同步对照：左侧为原版灰盒 OpenGL 1.5 渲染，右侧为离线 Blender 4.2 Cycles OptiX 路径追踪孪生（16 套 Poly Haven CC0 实扫家具 + 原生 32-bit 室内 HDRI + 折射玻璃 + f/4.0 景深）；在线实时闭环层同步支持 MuJoCo 4.2 官方 Filament PBR。",
+      "domain": "pantry",
+      "status": "pending",
+      "prNumber": null,
+      "prLabel": "最新精选 · 光追对照",
+      "featured": true,
+      "src": "media/videos/realism_01_arx5_pour_before_vs_cycles.mp4",
+      "poster": "media/posters/realism_01_arx5_pour_before_vs_cycles.jpg",
+      "durationSec": 13.33,
+      "sizeMB": 1.31,
+      "resolution": "1600×608",
+      "badges": [
+        "0ms 同步对照",
+        "Cycles OptiX 光追",
+        "零物理回归",
+        "CC0 真实茶水间"
+      ],
+      "tags": [
+        "写实化",
+        "光追对比",
+        "Cycles",
+        "Filament PBR",
+        "HDRI",
+        "ARX5",
+        "倒水",
+        "Before/After",
+        "canonical-realism-v2"
+      ],
+      "code": "RV"
+    },
     {
       "id": "01_drybox_open_retrieve",
       "code": "01",
