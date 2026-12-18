@@ -1,10 +1,10 @@
 window.SHOWCASE_DATA = {
   "title": "Office Robotics · 双臂具身操作仿真展厅",
-  "subtitle": "77 段物理闭环实渲 · 27 组任务模块 · 办公 / 茶水 / 机房 / 文印 / 双臂工具",
+  "subtitle": "83 段物理闭环实渲 · 27 组任务模块 · 办公 / 茶水 / 机房 / 文印 / 双臂工具",
   "stats": [
     {
       "label": "实渲视频",
-      "value": "77 段"
+      "value": "83 段"
     },
     {
       "label": "任务模块",
@@ -363,7 +363,7 @@ window.SHOWCASE_DATA = {
       "moduleId": "arx5-canonical-suite",
       "name": "两级写实化渲染架构（Realism V2 × Cycles 实拍光追）",
       "slug": "canonical-realism-v2",
-      "tagline": "零物理回归、不动任何原任务物品：实时闭环三主题 / Filament PBR 与离线 Blender 4.2 Cycles 实拍级光追孪生",
+      "tagline": "零物理回归、不动任何原任务物品：6 支 0 ms 同步 Cycles OptiX 实拍级光追对比 + ARX5 端到端 ACT 策略 320 轮真实闭环写实泛化验证",
       "description": "面向标准 20 mm 缝隙双臂工位打造的两级写实化升级：第一级为实时闭环渲染层（3 套真实化生活/办公/实验背景主题 + 4040 铝型材机架与急停开关 + ACES Filmic ISP + MuJoCo 4.2 Filament PBR / CC0 HDRI，100% 纯视觉零碰撞影响，6 大本体与 10 任务 G0–G6 零回归全通过）；第二级为离线影院级光追孪生层，原封不动导出 MuJoCo 3.9 验证轨迹并在 Blender 4.2 Cycles 中替换灰盒背景为 16 套 Poly Haven CC0 实扫家具、32-bit 室内 HDRI、物理折射玻璃（IOR 1.50）与 f/4.0 景深。",
       "refLabelZh": "第一级 · 实时三主题升级",
       "refLabelEn": "TIER 1 · REAL-TIME V2",
@@ -374,29 +374,39 @@ window.SHOWCASE_DATA = {
       "heroCaption": "Blender 4.2 Cycles GPU + OIDN 三主题实拍级光追 · 100% 原始 MuJoCo 3.9 轨迹与原厂双臂（PR #42）",
       "highlights": [
         "零物理回归保证：100% 纯视觉背景几何（contype=0 conaffinity=0），不改动任何原任务物品，6 大标准平台 verify_rig.py 6/6 与 10 任务 G0–G6 全量复测通过",
-        "实时闭环 + Filament PBR 双版本引擎：修复 OpenGL 8 灯光上限与冰箱/橱柜子体聚光灯截断导致的死黑问题（暗区降至 0.00%），并支持 MuJoCo 4.2 Filament PBR + CC0 HDRI 实时渲染",
-        "离线影院级 Cycles 物理材质精准分类：逐一校正松木钉板、山胡桃木锤柄、哑光橡胶握柄、镀锌钢夹具与三颗钢钉、正立 UV 哑光纸质标签、Panda/ARX5 机身漆面与 IOR 1.50 折射玻璃",
-        "跨平台 GPU 加速：支持 NVIDIA OptiX / CUDA 与 Apple Silicon Metal + OpenImageDenoise 降噪，单张 1280×800 实拍级静帧 48–68 秒即可本地出图"
+        "6 支毫秒级同步 Cycles OptiX 对比全片 + 8 任务实拍静帧矩阵：覆盖 ARX5 倒水/叠碗/挂杯、Panda 锤三钉/备忘录分拣与 PR #41 四杯倒扣，16 套 Poly Haven CC0 家具 + 32-bit HDRI + 折射玻璃",
+        "端到端视觉策略（ACT）320 轮真实闭环泛化验证：在 ARX5 D02X 90×120 mm 随机位姿任务上，仅凭茶水间写实 V2 + 域随机 + Filmic ISP 训练，未见跨房间 OOD 成功率由灰盒基线 7.5% 跃升至 100.0%（+92.5%）",
+        "实时闭环 + Filament PBR 双版本引擎：修复 OpenGL 8 灯光死黑（暗区 33.9% → 0.00%），NVIDIA 硬件 EGL 达 498 FPS，同时兼容 MuJoCo 4.2 Filament PBR 与离线 Cycles OptiX/Metal"
       ],
       "metrics": [
+        {
+          "label": "同步光追对比 / 静帧",
+          "value": "6 支全片 · 8 旗舰图"
+        },
+        {
+          "label": "ACT 跨房 OOD 泛化",
+          "value": "7.5% → 100.0% (+92.5%)"
+        },
         {
           "label": "物理 / 门禁回归",
           "value": "6 平台 · 10/10 G0–G6"
         },
         {
-          "label": "实时 OpenGL 黑区",
-          "value": "33.9% → 0.00%"
-        },
-        {
-          "label": "离线光追引擎",
-          "value": "Cycles GPU + OIDN"
-        },
-        {
-          "label": "CC0 实扫资产",
-          "value": "16 套模型 + 32-bit HDRI"
+          "label": "CC0 实扫 / 硬件 EGL",
+          "value": "16 套资产 · 498 FPS"
         }
       ],
       "gallery": [
+        {
+          "src": "media/images/cycles_8flagship_audit_grid.jpg",
+          "title": "8 大旗舰任务 Cycles OptiX 1280×800 @ 96 spp 实拍级光追全矩阵（8/8 零穿帮验收）",
+          "caption": "涵盖 ARX5 冰箱/选水/叠碗/挂杯/推T、Panda 锤三钉/备忘录分拣与 PR #41 四杯倒扣，所有木纹、哑光纸张正立 UV、折射玻璃与釉面陶瓷逐帧复核零缺陷。"
+        },
+        {
+          "src": "media/images/arx5_visuomotor_ablation_chart.jpg",
+          "title": "ARX5 D02X 端到端视觉策略（ACT）320 轮真实闭环写实泛化消融曲线与柱状图",
+          "caption": "相同 64 条专家轨迹、ResNet-18 空间 Token + 3L/3L Transformer ACT：无视觉仅 30–35%，原灰盒跨房 OOD 暴跌至 7.5%，固定写实 15.0%，写实 V2 + 视觉域随机 + Filmic ISP 在 4 域 80/80 斩获 100.0%。"
+        },
         {
           "src": "media/images/realism_4way_evolution.jpg",
           "title": "四代画质同框演进（3.9 灰盒 → 3.9 写实 → 4.2 实时 Filament → Cycles OptiX）",
@@ -432,6 +442,15 @@ window.SHOWCASE_DATA = {
           "title": "实验室主题 · ARX5 叠放三层釉面瓷碗（Cycles OptiX 跨模块自动升级）",
           "caption": "直接复用 bimanual-arx5-canonical 原始冻结轨迹，自动替换为真实胡桃木钢架实验室背景与釉面陶瓷光追材质。"
         }
+      ],
+      "videoIds": [
+        "realism_01_arx5_pour_before_vs_cycles",
+        "realism_07_arx5_act_closedloop_ood_ablation",
+        "realism_02_hammer_three_nails_before_vs_cycles",
+        "realism_03_arx5_stack_bowls_before_vs_cycles",
+        "realism_04_arx5_hang_mugs_before_vs_cycles",
+        "realism_05_office_memo_before_vs_cycles",
+        "realism_06_w17_invert_cups_before_vs_cycles"
       ]
     }
   ],
@@ -792,6 +811,217 @@ window.SHOWCASE_DATA = {
         "canonical-realism-v2"
       ],
       "code": "RV"
+    },
+    {
+      "id": "realism_07_arx5_act_closedloop_ood_ablation",
+      "moduleId": "arx5-canonical-suite",
+      "moduleName": "原厂双臂 ARX5 标准工位基准集",
+      "caseName": "arx5-d02x-act-closedloop-ood-ablation",
+      "title": "真实闭环 ACT 策略跨房 OOD 对比：原灰盒训练（失败 0/1）vs 写实 V2+DR 训练（成功 1/1）",
+      "summary": "100% 真实神经网络闭环控制（非轨迹回放！）：在从未见过的「暖光阳光办公室 + 深胡桃木台面」跨房 OOD 测试域中，左屏灰盒训练 ResNet-18 + Transformer ACT 产生严重视觉误定位而漏抓水瓶（Reward 0/1，落垫误差 96.5 mm；跨房 OOD 均分仅 7.5%）；右屏仅用茶水间 Realism V2 + 域随机 + Filmic ISP 训练的同构 ACT 策略零样本精准抓放至 WATER 杯垫（Reward 1/1，误差 9.1 mm；4 域 80/80 全满贯 100.0%）。",
+      "domain": "pantry",
+      "status": "latest",
+      "prNumber": 42,
+      "prLabel": "PR #42 · ACT 消融实测",
+      "featured": true,
+      "src": "media/videos/realism_07_arx5_act_closedloop_ood_ablation.mp4",
+      "poster": "media/posters/realism_07_arx5_act_closedloop_ood_ablation.jpg",
+      "durationSec": 8.13,
+      "sizeMB": 4.75,
+      "resolution": "1280×464",
+      "badges": [
+        "真实闭环 ACT",
+        "跨房 OOD 7.5%→100%",
+        "320 轮物理实测",
+        "ARX5 双臂"
+      ],
+      "tags": [
+        "ACT",
+        "策略训练",
+        "端到端",
+        "视觉泛化",
+        "Domain Randomization",
+        "ARX5",
+        "Sim2Sim",
+        "消融实验",
+        "闭环控制"
+      ],
+      "code": "ACT"
+    },
+    {
+      "id": "realism_02_hammer_three_nails_before_vs_cycles",
+      "moduleId": "carpenter-hammer-three-nails",
+      "moduleName": "双臂木工挥锤钉三钉",
+      "caseName": "carpenter-hammer-three-nails-realism-ab",
+      "title": "画质升级同步对照：MuJoCo 3.9 灰盒 vs Cycles OptiX 实拍级光追（双臂锤三钉）",
+      "summary": "基于同一冻结 MuJoCo 3.9.0 物理轨迹（479 帧 @ 30 FPS，0 ms 毫秒级同步）左右对照：松木钉板、北美山胡桃木锤柄与哑光橡胶握柄全部完成材质分类校正，锻钢锤头、镀锌钢压板与三枚钢钉在实扫工业实验间 HDRI 下呈现真实金属高光与接触阴影。",
+      "domain": "dexterous",
+      "status": "merged",
+      "prNumber": 42,
+      "prLabel": "PR #42 · Cycles 全片",
+      "featured": true,
+      "src": "media/videos/realism_02_hammer_three_nails_before_vs_cycles.mp4",
+      "poster": "media/posters/realism_02_hammer_three_nails_before_vs_cycles.jpg",
+      "durationSec": 15.97,
+      "sizeMB": 1.93,
+      "resolution": "1600×608",
+      "badges": [
+        "0ms 同步对照",
+        "Cycles OptiX 光追",
+        "零物理回归",
+        "CC0 工业实验间"
+      ],
+      "tags": [
+        "写实化",
+        "光追对比",
+        "Cycles",
+        "锤子",
+        "钉钉子",
+        "Panda",
+        "Before/After",
+        "canonical-realism-v2"
+      ],
+      "code": "RV2"
+    },
+    {
+      "id": "realism_03_arx5_stack_bowls_before_vs_cycles",
+      "moduleId": "arx5-canonical-suite",
+      "moduleName": "原厂双臂 ARX5 标准工位基准集",
+      "caseName": "arx5-stack-three-ceramic-bowls-realism-ab",
+      "title": "画质升级同步对照：MuJoCo 3.9 灰盒 vs Cycles OptiX 实拍级光追（ARX5 叠三瓷碗）",
+      "summary": "同一冻结 MuJoCo 3.9.0 原厂双臂 ARX5 X5A 叠碗轨迹（784 帧，0 ms 锁帧同步）：三只釉面青瓷/陶釉餐碗在 Cycles OptiX 路径追踪下展现柔润陶瓷高光与真实相互遮挡，CNC 喷砂暗色阳极氧化铝双臂配实扫胡桃木工作台背景。",
+      "domain": "pantry",
+      "status": "merged",
+      "prNumber": 42,
+      "prLabel": "PR #42 · Cycles 全片",
+      "featured": true,
+      "src": "media/videos/realism_03_arx5_stack_bowls_before_vs_cycles.mp4",
+      "poster": "media/posters/realism_03_arx5_stack_bowls_before_vs_cycles.jpg",
+      "durationSec": 26.13,
+      "sizeMB": 2.0,
+      "resolution": "1600×608",
+      "badges": [
+        "0ms 同步对照",
+        "Cycles OptiX 光追",
+        "釉面陶瓷光追",
+        "ARX5 双臂"
+      ],
+      "tags": [
+        "写实化",
+        "光追对比",
+        "Cycles",
+        "ARX5",
+        "叠碗",
+        "陶瓷",
+        "Before/After",
+        "canonical-realism-v2"
+      ],
+      "code": "RV3"
+    },
+    {
+      "id": "realism_04_arx5_hang_mugs_before_vs_cycles",
+      "moduleId": "arx5-canonical-suite",
+      "moduleName": "原厂双臂 ARX5 标准工位基准集",
+      "caseName": "arx5-hang-two-mugs-on-tree-realism-ab",
+      "title": "画质升级同步对照：MuJoCo 3.9 灰盒 vs Cycles OptiX 实拍级光追（ARX5 双杯挂架）",
+      "summary": "同一冻结 MuJoCo 3.9.0 轨迹（462 帧，0 ms 同步，8.18s vs 8.17s 精确锁帧）：双臂 ARX5 协同将镂空 C 型杯柄赤陶与海蓝釉面马克杯精准挂上山毛榉木杯架，背景无缝融合实扫意式咖啡车、阳光窗台与绿植景深。",
+      "domain": "pantry",
+      "status": "merged",
+      "prNumber": 42,
+      "prLabel": "PR #42 · Cycles 全片",
+      "featured": true,
+      "src": "media/videos/realism_04_arx5_hang_mugs_before_vs_cycles.mp4",
+      "poster": "media/posters/realism_04_arx5_hang_mugs_before_vs_cycles.jpg",
+      "durationSec": 15.4,
+      "sizeMB": 1.27,
+      "resolution": "1600×608",
+      "badges": [
+        "0ms 同步对照",
+        "Cycles OptiX 光追",
+        "真镂空杯柄",
+        "CC0 茶水吧台"
+      ],
+      "tags": [
+        "写实化",
+        "光追对比",
+        "Cycles",
+        "ARX5",
+        "马克杯",
+        "挂架",
+        "Before/After",
+        "canonical-realism-v2"
+      ],
+      "code": "RV4"
+    },
+    {
+      "id": "realism_05_office_memo_before_vs_cycles",
+      "moduleId": "office-canonical-rig",
+      "moduleName": "标准 20mm 缝隙办公双臂套件",
+      "caseName": "desk-memo-dispose-department-route-realism-ab",
+      "title": "画质升级同步对照：MuJoCo 3.9 灰盒 vs Cycles OptiX 实拍级光追（办公备忘录分拣）",
+      "summary": "同一冻结 MuJoCo 3.9.0 轨迹（502 帧，8.30s vs 8.30s 零误差锁帧）：修复 UV 翻转与纸张材质后，DEPARTMENT SORTER、Q4 AUDIT 与中英文二维码便签全部正立锐利并呈真实哑光纸感，置于实扫阳光办公间背景。",
+      "domain": "workstation",
+      "status": "merged",
+      "prNumber": 42,
+      "prLabel": "PR #42 · Cycles 全片",
+      "featured": true,
+      "src": "media/videos/realism_05_office_memo_before_vs_cycles.mp4",
+      "poster": "media/posters/realism_05_office_memo_before_vs_cycles.jpg",
+      "durationSec": 16.73,
+      "sizeMB": 2.88,
+      "resolution": "1600×608",
+      "badges": [
+        "0ms 同步对照",
+        "Cycles OptiX 光追",
+        "正立哑光纸张",
+        "CC0 阳光办公间"
+      ],
+      "tags": [
+        "写实化",
+        "光追对比",
+        "Cycles",
+        "备忘录",
+        "档案分拣",
+        "Panda",
+        "Before/After",
+        "canonical-realism-v2"
+      ],
+      "code": "RV5"
+    },
+    {
+      "id": "realism_06_w17_invert_cups_before_vs_cycles",
+      "moduleId": "bimanual-widefov-sim",
+      "moduleName": "通用双臂多杯翻转与桌面协同（W17）",
+      "caseName": "tabletop-invert-four-cups-realism-ab",
+      "title": "画质升级同步对照：MuJoCo 3.9 灰盒 vs Cycles OptiX 实拍级光追（PR #41 四杯倒扣）",
+      "summary": "基于已合入主干的 PR #41 四杯协同翻转扣放轨迹（970 帧，17.64s vs 17.63s 亚帧级同步）：中央透明高脚红酒杯与右侧直棱玻璃杯呈现真实 IOR 1.50 光学折射与透亮焦散，双只赤陶马克杯呈温润釉面高光。",
+      "domain": "pantry",
+      "status": "merged",
+      "prNumber": 41,
+      "prLabel": "PR #41 + #42 · Cycles 全片",
+      "featured": true,
+      "src": "media/videos/realism_06_w17_invert_cups_before_vs_cycles.mp4",
+      "poster": "media/posters/realism_06_w17_invert_cups_before_vs_cycles.jpg",
+      "durationSec": 32.33,
+      "sizeMB": 7.04,
+      "resolution": "1600×608",
+      "badges": [
+        "0ms 同步对照",
+        "Cycles OptiX 光追",
+        "IOR 1.50 折射玻璃",
+        "PR #41 四杯倒扣"
+      ],
+      "tags": [
+        "写实化",
+        "光追对比",
+        "Cycles",
+        "四杯倒扣",
+        "高脚杯",
+        "PR41",
+        "Before/After",
+        "canonical-realism-v2"
+      ],
+      "code": "RV6"
     },
     {
       "id": "01_drybox_open_retrieve",
