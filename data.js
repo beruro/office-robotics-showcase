@@ -1,10 +1,10 @@
 window.SHOWCASE_DATA = {
   "title": "Office Robotics · 双臂具身操作仿真展厅",
-  "subtitle": "83 段物理闭环实渲 · 27 组任务模块 · 办公 / 茶水 / 机房 / 文印 / 双臂工具",
+  "subtitle": "84 段物理闭环实渲 · 27 组任务模块 · 办公 / 茶水 / 机房 / 文印 / 双臂工具",
   "stats": [
     {
       "label": "实渲视频",
-      "value": "83 段"
+      "value": "84 段"
     },
     {
       "label": "任务模块",
@@ -380,23 +380,28 @@ window.SHOWCASE_DATA = {
       ],
       "metrics": [
         {
-          "label": "同步光追对比 / 静帧",
-          "value": "6 支全片 · 8 旗舰图"
+          "label": "同步光追 / 实测闭环",
+          "value": "6 全片 · 620 轮策略"
         },
         {
-          "label": "ACT 跨房 OOD 泛化",
+          "label": "ACT 跨房 OOD 消融",
           "value": "7.5% → 100.0% (+92.5%)"
+        },
+        {
+          "label": "三任务 Diffusion / 3-in-1",
+          "value": "93.3% · 91.1% OOD"
         },
         {
           "label": "物理 / 门禁回归",
           "value": "6 平台 · 10/10 G0–G6"
-        },
-        {
-          "label": "CC0 实扫 / 硬件 EGL",
-          "value": "16 套资产 · 498 FPS"
         }
       ],
       "gallery": [
+        {
+          "src": "media/images/arx5_3task_act_vs_diffusion_multitask_chart.jpg",
+          "title": "ARX5 三任务基准（300 轮闭环）：ACT vs DDIM Diffusion vs 三合一语言条件 Multi-Task ACT",
+          "caption": "仅用茶水间 Realism V2 + 域随机训练 160 条随机轨迹，零样本跨房测试（暖光办公室 + 深胡桃木桌）：DDIM Diffusion 均分 93.3%（D16X 倒水 86.7% 领先 ACT +20%），单权重 3-in-1 Lang-ACT 均分 91.1%（正迁移 +4.4% 胜单任务 ACT）。"
+        },
         {
           "src": "media/images/cycles_8flagship_audit_grid.jpg",
           "title": "8 大旗舰任务 Cycles OptiX 1280×800 @ 96 spp 实拍级光追全矩阵（8/8 零穿帮验收）",
@@ -445,6 +450,7 @@ window.SHOWCASE_DATA = {
       ],
       "videoIds": [
         "realism_01_arx5_pour_before_vs_cycles",
+        "realism_08_arx5_multitask_3in1_closedloop_ood",
         "realism_07_arx5_act_closedloop_ood_ablation",
         "realism_02_hammer_three_nails_before_vs_cycles",
         "realism_03_arx5_stack_bowls_before_vs_cycles",
@@ -847,6 +853,42 @@ window.SHOWCASE_DATA = {
         "闭环控制"
       ],
       "code": "ACT"
+    },
+    {
+      "id": "realism_08_arx5_multitask_3in1_closedloop_ood",
+      "moduleId": "arx5-canonical-suite",
+      "moduleName": "原厂双臂 ARX5 标准工位基准集",
+      "caseName": "arx5-multitask-3in1-lang-act-ood",
+      "title": "单模型三合一语言条件 Multi-Task ACT 跨房 OOD 真实闭环（开冰箱 + 选水 + 100 mL 倒水）",
+      "summary": "同一套共享权重 FiLM 语言条件 ACT 模型（仅在茶水间 Realism V2 + 域随机上联合训练 160 条随机轨迹），零样本放入从未见过的「暖光阳光办公室 + 深胡桃木桌」执行 10 Hz 真实闭环控制：三任务零样本 OOD 实测 A01X 开冰箱 93.3%（14/15）、D02X 选瓶 100.0%（20/20）、D16X 控量倒水 80.0%（12/15），均分 91.1%（正迁移领先单任务 ACT +4.4%；同基准 DDIM Diffusion 均分 93.3%）。右屏诚实保留一例零洒水归位但仅差 1 滴的严格判分诊断帧。",
+      "domain": "pantry",
+      "status": "latest",
+      "prNumber": 43,
+      "prLabel": "PR #43 · 620 轮策略基准",
+      "featured": true,
+      "src": "media/videos/realism_08_arx5_multitask_3in1_closedloop_ood.mp4",
+      "poster": "media/posters/realism_08_arx5_multitask_3in1_closedloop_ood.jpg",
+      "durationSec": 10.8,
+      "sizeMB": 4.3,
+      "resolution": "1456×464",
+      "badges": [
+        "单权重 3-in-1",
+        "语言条件 Lang-ACT",
+        "跨房 OOD 91.1%",
+        "DDIM 对比 93.3%"
+      ],
+      "tags": [
+        "Multi-Task",
+        "语言条件",
+        "ACT",
+        "Diffusion Policy",
+        "ARX5",
+        "开冰箱",
+        "选瓶",
+        "倒水",
+        "零样本 OOD"
+      ],
+      "code": "MT3"
     },
     {
       "id": "realism_02_hammer_three_nails_before_vs_cycles",
